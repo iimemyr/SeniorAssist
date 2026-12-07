@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 type Service = {
@@ -182,6 +183,7 @@ function readStorage<T>(key: string, fallback: T): T {
 }
 
 export default function Home() {
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState("Dashboard");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -204,6 +206,20 @@ export default function Home() {
     setBookmarks(readStorage<number[]>("seniorassist-bookmarks", []));
     setRequests(readStorage<Request[]>("seniorassist-requests", []));
   }, []);
+
+  useEffect(() => {
+  supabase.auth.getUser().then(({ data: { user } }) => {
+    setCurrentUser(user);
+  });
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    setCurrentUser(session?.user ?? null);
+  });
+
+  return () => subscription.unsubscribe();
+}, []);
 
   useEffect(() => {
     try {
@@ -433,9 +449,37 @@ export default function Home() {
                   : "Browse information and tools designed to help you get started."}
               </p>
             </div>
-            <div className="rounded-full bg-white px-4 py-3 text-sm shadow-sm">
-              👤 <span className="ml-2 font-medium">Guest User</span>
-            </div>
+            <div className="flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm shadow-sm">
+  👤
+  <span className="font-medium">
+    {currentUser?.user_metadata?.full_name ||
+      currentUser?.email ||
+      "Guest User"}
+  </span>
+
+  {currentUser ? (
+    <button
+      onClick={async () => {
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+          alert(error.message);
+          return;
+        }
+
+        setCurrentUser(null);
+        window.location.href = "/login";
+      }}
+      className="font-semibold text-red-600 hover:text-red-700"
+    >
+      Log Out
+    </button>
+  ) : (
+    <a href="/login" className="font-semibold text-blue-600">
+      Log In
+    </a>
+  )}
+</div>
           </header>
 
           {formFeedback && (
