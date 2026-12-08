@@ -9,6 +9,12 @@ export function formatLongDateTime(value: string | Date) {
   return `${formatLongDate(date)} at ${date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
 }
 
+/** "8 Dec 2026, 3:45 PM" — compact, for admin tables. */
+export function formatShortDateTime(value: string | Date) {
+  const date = new Date(value);
+  return `${date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}, ${date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+}
+
 /** A short, readable reference such as "SA-4F2C1A" in place of a database UUID. */
 export function shortReference(id: string | number) {
   const text = String(id).replace(/[^a-zA-Z0-9]/g, "");

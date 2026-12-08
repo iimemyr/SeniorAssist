@@ -34,6 +34,17 @@
   --sa-chrome-strong: #1a2638;
 }
 
+/* Back to the senior colors inside the admin area, for "How seniors will see it" previews. */
+[data-area="senior"] {
+  --sa-bg: #fbf7ee;
+  --sa-ink-muted: #3f4e52;
+  --sa-primary: #0f5c56;
+  --sa-primary-strong: #0b4642;
+  --sa-primary-tint: #e3f1ec;
+  --sa-chrome: #0f5c56;
+  --sa-chrome-strong: #0b4642;
+}
+
 @theme inline {
   --color-bg: var(--sa-bg);
   --color-surface: var(--sa-surface);
