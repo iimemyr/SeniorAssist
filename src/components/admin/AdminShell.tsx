@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { BookOpenText, ClipboardList, LayoutDashboard, LogOut, Megaphone, Users, type LucideIcon } from "lucide-react";
 import { useSession } from "@/lib/useSession";
 import { useAdmin } from "@/components/admin/AdminProvider";
-import { ContrastToggle } from "@/components/ui";
+import { DisplayMenu } from "@/components/ui";
 
 type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean; showPending?: boolean };
 
@@ -57,25 +57,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <a href="#admin-main" className="sr-only rounded-xl bg-primary px-5 py-3 font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">
         Skip to main content
       </a>
-      <aside className="bg-chrome text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
+      <aside className="bg-chrome text-white lg:sticky lg:top-0 lg:z-20 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:py-6">
           <Link href="/admin" className="flex min-h-12 items-center gap-3">
             <span className="font-display text-2xl font-semibold">SeniorAssist</span>
             <span className="rounded-md bg-accent px-2 py-0.5 text-sm font-bold tracking-wide text-ink">ADMIN</span>
           </Link>
-          <div className="flex flex-wrap gap-3 lg:hidden">
-            <ContrastToggle />
+          <div className="ml-auto flex items-center gap-3 lg:hidden">
             <button type="button" onClick={() => void logOut()}
               className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
               <LogOut aria-hidden className="size-5" />Log out
             </button>
+            <DisplayMenu onDark textSize={false} />
           </div>
         </div>
         <nav aria-label="Admin" className="border-t border-white/20 px-3 py-3 lg:flex-1 lg:border-t-0 lg:px-3">{nav}</nav>
         <div className="hidden border-t border-white/20 p-4 lg:block">
           <p className="truncate text-sm text-white/90">Signed in as</p>
           <p className="truncate font-semibold">{name}</p>
-          <div className="mt-3 [&>button]:w-full [&>button]:justify-center"><ContrastToggle /></div>
+          <div className="mt-3"><DisplayMenu onDark textSize={false} openUpward /></div>
           <button type="button" onClick={() => void logOut()}
             className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
             <LogOut aria-hidden className="size-5" />Log out

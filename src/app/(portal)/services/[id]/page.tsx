@@ -46,8 +46,8 @@ export default function ServiceDetailPage() {
   return (
     <article>
       {back}
-      <header className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:gap-5">
-        <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-3xl bg-primary-tint text-5xl">{item.icon}</span>
+      <header className="mt-3 flex flex-col items-start gap-4 sm:mt-6 sm:flex-row sm:gap-5">
+        <span aria-hidden className="hidden size-20 shrink-0 items-center justify-center rounded-3xl bg-primary-tint text-5xl sm:flex">{item.icon}</span>
         <div className="min-w-0 flex-1">
           <p className="text-lg font-semibold text-primary">{item.category}</p>
           <h1 className="hyphens-auto break-words font-display text-4xl font-semibold sm:text-5xl">{item.title}</h1>

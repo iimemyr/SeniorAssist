@@ -118,6 +118,10 @@ h3 {
 .bg-primary:focus-visible {
   outline-color: var(--sa-accent);
 }
+/* ...except inside a white panel that opens from a bar (the Accessibility menu). */
+.bg-chrome .bg-surface :focus-visible {
+  outline-color: var(--sa-primary);
+}
 
 /* High contrast (the "Contrast" switch): pure white, black text, black borders. Every pair 10:1 or more. */
 html[data-contrast="high"],

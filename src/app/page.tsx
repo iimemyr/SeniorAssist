@@ -4,7 +4,7 @@ import { AuthActions } from "@/components/landing/AuthActions";
 import { HeroPreview } from "@/components/landing/HeroPreview";
 import { LatestAnnouncements } from "@/components/landing/LatestAnnouncements";
 import { ServiceCategories } from "@/components/landing/ServiceCategories";
-import { DisplayControls, LinkButton } from "@/components/ui";
+import { DisplayMenu, LinkButton } from "@/components/ui";
 import { portalLinks, siteConfig } from "@/lib/site";
 
 const steps = [
@@ -29,12 +29,12 @@ export default function LandingPage() {
       </a>
 
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 py-4 sm:px-6">
-          <Link href="/" className="inline-flex min-h-12 items-center gap-3">
-            <span aria-hidden className="flex size-11 items-center justify-center rounded-full bg-primary text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 sm:gap-x-6 sm:gap-y-4 sm:px-6 sm:py-4">
+          <Link href="/" className="inline-flex min-h-12 items-center gap-1.5 sm:gap-3">
+            <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-primary text-white sm:size-11">
               <HeartHandshake className="size-6" />
             </span>
-            <span className="font-display text-2xl font-semibold text-ink">SeniorAssist</span>
+            <span className="font-display text-lg font-semibold text-ink sm:text-2xl">SeniorAssist</span>
           </Link>
           <nav aria-label="Main" className="order-last flex w-full flex-wrap gap-2 lg:order-none lg:w-auto">
             {navLinks.map((link) => (
@@ -44,11 +44,9 @@ export default function LandingPage() {
               </Link>
             ))}
           </nav>
-          <AuthActions place="header" />
-        </div>
-        <div className="border-t border-line bg-surface-tint">
-          <div className="mx-auto flex max-w-6xl justify-end px-4 py-2 sm:px-6">
-            <DisplayControls />
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+            <AuthActions place="header" />
+            <DisplayMenu />
           </div>
         </div>
       </header>
@@ -56,13 +54,13 @@ export default function LandingPage() {
       <main id="main" className="flex-1">
         {/* Hero */}
         <section className="overflow-x-clip">
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+          <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-6 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-accent-tint px-4 py-2 text-base font-semibold text-accent-strong">
+              <p className="hidden items-center gap-2 rounded-full bg-accent-tint px-4 py-2 sm:inline-flex text-base font-semibold text-accent-strong">
                 <HeartHandshake aria-hidden className="size-5" />
                 For senior citizens and their families
               </p>
-              <h1 className="mt-6 font-display text-4xl font-semibold leading-tight sm:text-5xl xl:text-6xl">
+              <h1 className="font-display text-4xl font-semibold leading-tight sm:mt-6 sm:text-5xl xl:text-6xl">
                 Help for senior citizens, in one{" "}
                 <span className="whitespace-nowrap rounded-xl bg-accent px-2">friendly</span> place
               </h1>

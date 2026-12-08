@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "onDark";
-export type ButtonSize = "md" | "lg";
+export type ButtonSize = "md" | "lg" | "field" | "header";
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
@@ -18,6 +18,8 @@ const variants: Record<ButtonVariant, string> = {
 const sizes: Record<ButtonSize, string> = {
   md: "min-h-12 px-5 text-lg",
   lg: "min-h-14 px-7 text-xl",
+  field: "min-h-14 px-5 text-lg", // sits beside a text box, same height
+  header: "min-h-12 px-3 text-lg sm:px-5", // narrower on phones so the top bar stays one row
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", extra = "") {

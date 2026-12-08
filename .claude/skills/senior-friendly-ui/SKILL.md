@@ -52,6 +52,7 @@ Never mix them. Administrators work only in the admin area: they land on `/admin
 - Real routes, not state tabs, so the Back button works.
 - Labeled navigation always visible: top bar on desktop, bottom bar with icon + word on phones. No hamburger-only menus for the portal.
 - Same layout on every page: title at top, main action in the same place, help link always reachable.
+- Text size and high contrast live behind one **Accessibility** button (`DisplayMenu`, the figure icon) at the top right of every page, with the word "Accessibility" beside it from tablet width up. Do not add them back as an always-visible strip (the user's choice).
 - Show where they are: page title matches the nav label; breadcrumbs or "← Back to services" on detail pages.
 - No carousels, autoplay, parallax, pop-ups on arrival, or timers that log them out mid-form.
 
