@@ -1,20 +1,29 @@
 "use client";
 
-import { ArrowRight, LayoutDashboard, Search, UserPlus } from "lucide-react";
+import { ArrowRight, LayoutDashboard, Search, ShieldCheck, UserPlus } from "lucide-react";
 import { useSession } from "@/lib/useSession";
 import { portalLinks } from "@/lib/site";
 import { LinkButton } from "@/components/ui";
 
-/** Buttons that change once someone is signed in: header shows log in / dashboard, hero shows the main actions. */
+/**
+ * Buttons that change with who is signed in. Header: log in / dashboard. Hero: the main actions.
+ * Administrators only get a way into the admin area; the senior portal is not for them.
+ */
 export function AuthActions({ place }: { place: "header" | "hero" }) {
   const { user, role } = useSession();
 
+  if (user && role === "admin") {
+    return (
+      <LinkButton href="/admin" size={place === "hero" ? "lg" : "md"}
+        icon={<ShieldCheck aria-hidden className={place === "hero" ? "size-6" : "size-5"} />}>
+        Go to the admin area
+      </LinkButton>
+    );
+  }
+
   if (place === "header") {
     return user ? (
-      <div className="flex flex-wrap gap-3">
-        {role === "admin" && <LinkButton href="/admin" variant="secondary">Admin area</LinkButton>}
-        <LinkButton href={portalLinks.dashboard} icon={<LayoutDashboard aria-hidden className="size-5" />}>My dashboard</LinkButton>
-      </div>
+      <LinkButton href={portalLinks.dashboard} icon={<LayoutDashboard aria-hidden className="size-5" />}>My dashboard</LinkButton>
     ) : (
       <div className="flex flex-wrap gap-3">
         <LinkButton href="/login" variant="secondary">Log in</LinkButton>

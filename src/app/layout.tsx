@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Literata } from "next/font/google";
+import { InlineScript } from "@/components/InlineScript";
 import { textSizeScript } from "@/lib/textSize";
 import { SessionProvider } from "@/lib/useSession";
 import "./globals.css";
@@ -38,7 +39,7 @@ export default function RootLayout({
     >
       <head>
         {/* Applies the saved text size before the first paint, so the page does not jump. */}
-        <script dangerouslySetInnerHTML={{ __html: textSizeScript }} />
+        <InlineScript html={textSizeScript} />
       </head>
       <body className="flex min-h-full flex-col bg-bg font-sans text-ink">
         <SessionProvider>{children}</SessionProvider>

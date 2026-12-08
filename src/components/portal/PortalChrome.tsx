@@ -25,7 +25,7 @@ function isActive(pathname: string, item: NavItem) {
 /** Top bar for every portal page: logo, who is signed in, labeled navigation and text size. */
 export function PortalHeader() {
   const pathname = usePathname();
-  const { user, role, loading, signOut } = useSession();
+  const { user, loading, signOut } = useSession();
   const name = user?.user_metadata?.full_name || user?.email;
 
   return (
@@ -40,9 +40,6 @@ export function PortalHeader() {
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             {name && <span className="hidden text-lg sm:inline">Signed in as <strong>{name}</strong></span>}
-            {role === "admin" && (
-              <Link href="/admin" className="inline-flex min-h-12 items-center rounded-xl bg-accent px-4 text-lg font-semibold text-ink hover:bg-accent-tint">Admin area</Link>
-            )}
             {!loading && (user ? (
               <button type="button" onClick={() => void signOut()}
                 className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 text-lg font-semibold hover:bg-chrome-strong">

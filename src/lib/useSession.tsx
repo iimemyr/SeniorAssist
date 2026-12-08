@@ -14,7 +14,8 @@ export type Session = {
   signOut: () => Promise<void>;
 };
 
-async function lookupRole(userId: string): Promise<Role> {
+/** Reads an account's role from the profiles table; anything but "admin" counts as a normal user. */
+export async function lookupRole(userId: string): Promise<Role> {
   const { data, error } = await supabase.from("profiles").select("role").eq("id", userId).single();
   return !error && data?.role === "admin" ? "admin" : "user";
 }
@@ -66,6 +67,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   };
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+/** Where each kind of account starts after logging in. */
+export function homeFor(role: Role) {
+  return role === "admin" ? "/admin" : "/dashboard";
 }
 
 /** The signed-in user and their role, from the nearest SessionProvider. */

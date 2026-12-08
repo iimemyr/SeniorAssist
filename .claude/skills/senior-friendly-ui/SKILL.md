@@ -22,7 +22,7 @@ Before writing code:
 | Layout | One main action per screen, cards, generous space | Tables, filters, counts, denser |
 | Voice | Friendly and reassuring: "Your request was sent." | Brief and factual: "Status changed to Approved. Undo" |
 
-Never mix them: no admin controls inside portal pages (show an "Admin area" link only), and the admin shell must always show it is the admin area.
+Never mix them. Administrators work only in the admin area: they land on `/admin` after login, the `(portal)` layout redirects admins to `/admin`, and portal pages contain no admin controls or admin links. The admin shell must always show it is the admin area.
 
 ## Hard rules (senior site)
 
@@ -75,7 +75,7 @@ Same tokens and focus/contrast rules, plus:
 - Base 16px is fine; keep table text `text-base`, secondary `text-ink-muted`.
 - Prefer tables with sticky headers, status filter tabs with counts, search, and row actions in words ("Edit", "Delete").
 - Status changes confirm with a toast + Undo rather than saving silently on `<select>` change.
-- Always show a "View senior site" link and the signed-in admin's name.
+- Always show the signed-in admin's name and a Log out button. Do not link admins into the senior portal.
 
 ## Component patterns
 

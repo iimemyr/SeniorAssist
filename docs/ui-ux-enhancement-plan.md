@@ -105,7 +105,7 @@ Signed-in visitors see "Go to my dashboard" instead of the login buttons. No car
 
 - Restyle both pages with the tokens: 18px labels above fields, 56px inputs, **"Show password"** toggle, one clear primary button, link to the help phone number ("Trouble logging in? Call …").
 - Error messages rewritten in plain words (map Supabase errors: "Invalid login credentials" → "That email and password do not match. Please try again.").
-- After login, read the role from `profiles`: **admin → `/admin`**, **user → `/dashboard`**. Admins see a "View senior site" link in the admin bar; on the portal they see an "Admin area" button.
+- After login, read the role from `profiles`: **admin → `/admin`**, **user → `/dashboard`**. *(Done early, on the `ui/admin-routing` branch.)* Admins never see the senior portal: the `(portal)` layout redirects them to `/admin`, the admin bar has Log out instead of a "View senior site" link, and the landing page offers them only "Go to the admin area".
 
 ## Phase 5 — Admin workspace (clearly different)
 
