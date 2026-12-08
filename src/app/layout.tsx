@@ -21,7 +21,8 @@ const heading = Literata({
 });
 
 export const metadata: Metadata = {
-  title: "SeniorAssist | Senior Citizen Support Portal",
+  // Each page section names itself (for example "Services | SeniorAssist"), so screen readers and tabs say where you are.
+  title: { default: "SeniorAssist | Help for senior citizens", template: "%s | SeniorAssist" },
   description:
     "Find senior citizen assistance programs, community services, and helpful information in one place.",
 };

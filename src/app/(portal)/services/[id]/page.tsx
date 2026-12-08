@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ArrowLeft, Building2, Check, HandHelping, Printer, RefreshCw } from "lucide-react";
 import { useSavedServices, useService } from "@/lib/portalData";
 import { portalLinks } from "@/lib/site";
-import { Alert, Button, Card, EmptyState, LinkButton, Loading } from "@/components/ui";
+import { Alert, Button, Card, EmptyState, LinkButton, Loading, PageHeader } from "@/components/ui";
 import { SaveButton } from "@/components/portal/ServiceCard";
 
 export default function ServiceDetailPage() {
@@ -25,12 +25,12 @@ export default function ServiceDetailPage() {
     return <>{back}<div className="mt-6"><Loading label="Loading this service…" height="h-96" /></div></>;
   }
   if (service.error) {
-    return <>{back}<Alert tone="error" className="mt-6" title="We could not load this service right now."
+    return <>{back}<div className="mt-6"><PageHeader title="Service" /></div><Alert tone="error" title="We could not load this service right now."
       action={<Button variant="secondary" onClick={service.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Try again</Button>} /></>;
   }
   const item = service.data;
   if (!item) {
-    return <>{back}<div className="mt-6"><EmptyState title="We could not find this service"
+    return <>{back}<div className="mt-6"><PageHeader title="Service" /><EmptyState title="We could not find this service"
       action={<LinkButton href={portalLinks.services}>See all services</LinkButton>}>It may have been removed or renamed.</EmptyState></div></>;
   }
 
@@ -46,11 +46,11 @@ export default function ServiceDetailPage() {
   return (
     <article>
       {back}
-      <header className="mt-6 flex flex-wrap items-start gap-5">
+      <header className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:gap-5">
         <span aria-hidden className="flex size-20 shrink-0 items-center justify-center rounded-3xl bg-primary-tint text-5xl">{item.icon}</span>
         <div className="min-w-0 flex-1">
           <p className="text-lg font-semibold text-primary">{item.category}</p>
-          <h1 className="font-display text-4xl font-semibold sm:text-5xl">{item.title}</h1>
+          <h1 className="hyphens-auto break-words font-display text-4xl font-semibold sm:text-5xl">{item.title}</h1>
           <p className="mt-3 max-w-prose text-xl text-ink-muted">{item.description}</p>
         </div>
       </header>

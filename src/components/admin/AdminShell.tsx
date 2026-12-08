@@ -59,7 +59,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </a>
       <aside className="bg-chrome text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 lg:block lg:px-5 lg:py-6">
-          <Link href="/admin" className="flex items-center gap-3">
+          <Link href="/admin" className="flex min-h-12 items-center gap-3">
             <span className="font-display text-2xl font-semibold">SeniorAssist</span>
             <span className="rounded-md bg-accent px-2 py-0.5 text-sm font-bold tracking-wide text-ink">ADMIN</span>
           </Link>

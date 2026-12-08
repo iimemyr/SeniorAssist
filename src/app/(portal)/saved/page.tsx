@@ -23,7 +23,7 @@ export default function SavedPage() {
         </EmptyState>
       ) : (
         <ServiceGrid>
-          {savedServices.map((item) => <ServiceCard key={item.id} item={item} saved={isSaved(item.id)} onToggleSave={() => toggle(item.id)} />)}
+          {savedServices.map((item) => <ServiceCard key={item.id} headingLevel="h2" item={item} saved={isSaved(item.id)} onToggleSave={() => toggle(item.id)} />)}
         </ServiceGrid>
       )}
     </>

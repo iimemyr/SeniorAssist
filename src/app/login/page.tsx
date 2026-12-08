@@ -70,7 +70,7 @@ export default function LoginPage() {
       title="Welcome back"
       description="Log in to ask for help and follow your requests."
       footer={<>Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-semibold text-primary underline underline-offset-4">Create an account</Link></>}
+        <Link href="/signup" className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4">Create an account</Link></>}
     >
       <form onSubmit={handleLogin} noValidate className="space-y-6">
         {message && (

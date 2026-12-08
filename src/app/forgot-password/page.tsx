@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
     <AuthCard
       title="Forgot your password?"
       description="Type the email address you use for SeniorAssist. We will send you a link to choose a new password."
-      footer={<>Remembered it? <Link href="/login" className="font-semibold text-primary underline underline-offset-4">Back to log in</Link></>}
+      footer={<>Remembered it? <Link href="/login" className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4">Back to log in</Link></>}
     >
       <form onSubmit={send} noValidate className="space-y-6">
         {message && <Alert tone="error">{message}</Alert>}

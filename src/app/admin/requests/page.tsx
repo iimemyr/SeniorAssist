@@ -101,7 +101,7 @@ export default function AdminRequestsPage() {
                     <tr key={item.id} className="hover:bg-primary-tint/60">
                       <td className={`${td} whitespace-nowrap`}>{formatShortDateTime(item.created_at)}</td>
                       <td className={`${td} whitespace-nowrap`}>
-                        <Link href={href} className="font-bold text-primary underline underline-offset-4">{shortReference(item.id)}</Link>
+                        <Link href={href} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-4">{shortReference(item.id)}</Link>
                       </td>
                       <td className={td}>{item.full_name}</td>
                       <td className={td}>{item.service_type}</td>

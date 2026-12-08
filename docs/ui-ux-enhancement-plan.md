@@ -2,6 +2,23 @@
 
 **Goal:** make SeniorAssist warm, beautiful and easy for older adults to use, give it a proper public landing page, and give administrators a separate, clearly different workspace.
 
+## Status (8 December 2026)
+
+All phases are built, each on its own branch stacked on the one before. `ui/phase-7-checks` contains everything; merge it into `main` with one pull request.
+
+| Phase | Branch | Status |
+|---|---|---|
+| 0 Foundation | `ui/phase-0-foundation` | Done |
+| 1 Landing page | `ui/phase-1-landing` | Done |
+| 2 Portal pages | `ui/phase-2-portal` | Done |
+| 3 Request flow | `ui/phase-3-requests` | Done |
+| 4 Login, signup, passwords (+ admin routing on `ui/admin-routing`) | `ui/phase-4-auth` | Done |
+| 5 Admin workspace | `ui/phase-5-admin` | Done |
+| 6 Polish | `ui/phase-6-polish` | Done |
+| 7 Checks | `ui/phase-7-checks` | Done — see [accessibility-check.md](accessibility-check.md); next: [senior usability test](senior-usability-test.md) |
+
+Still open: fill in the help phone number and hours in `src/lib/site.ts`, fill in each service's "What this service offers" and "What to bring" in the admin area, add the Supabase redirect URL for password resets (README step 6), and run the senior usability test.
+
 **Design rules and colors:** [.claude/skills/senior-friendly-ui/SKILL.md](../.claude/skills/senior-friendly-ui/SKILL.md) and [palette.md](../.claude/skills/senior-friendly-ui/palette.md). In Claude Code, ask for `/senior-friendly-ui` (or just ask for UI work) and the skill loads these rules.
 
 ## Where the app is today

@@ -50,7 +50,7 @@ Text pairs meet **AAA (7:1 or higher)**. Input borders and focus rings meet the 
 | `admin-chrome` | `#24344D` | Sidebar, top bar | white 12.6 |
 | `admin-chrome-strong` | `#1A2638` | Active nav item, hover | white 15.2 |
 | `admin-primary` | `#24344D` | Admin main buttons | white 12.6 |
-| `admin-muted` | `#455266` | Table secondary text | 7.9 on white |
+| `admin-muted` | `#3B4759` | Table secondary text | 7.7 on admin tint, 8.6 on admin page |
 | Admin keeps the same status colors and the marigold `accent` for "ADMIN" badges and focus on the dark sidebar (8.2). |
 
 ## Ready-to-paste tokens for `src/app/globals.css` (Tailwind v4)
@@ -79,7 +79,7 @@ Text pairs meet **AAA (7:1 or higher)**. Input borders and focus rings meet the 
 /* The admin layout sets <div data-area="admin"> so the same utilities re-skin. */
 [data-area="admin"] {
   --sa-bg: #F3F5F9;
-  --sa-ink-muted: #455266;
+  --sa-ink-muted: #3B4759;
   --sa-primary: #24344D;
   --sa-primary-strong: #1A2638;
   --sa-primary-tint: #E4E9F2;

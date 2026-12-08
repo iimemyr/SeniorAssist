@@ -99,7 +99,7 @@ export default function SignupPage() {
       title="Create an account"
       description="A free account lets you ask for help and follow your requests."
       footer={<>Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-primary underline underline-offset-4">Log in</Link></>}
+        <Link href="/login" className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4">Log in</Link></>}
     >
       <form onSubmit={handleSignup} noValidate className="space-y-6">
         {message && <Alert tone="error">{message}</Alert>}
