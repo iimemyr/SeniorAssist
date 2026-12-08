@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Building2, Check, Save, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useService, useServices } from "@/lib/portalData";
-import { Alert, Button, Card, TextAreaField, TextField } from "@/components/ui";
+import { Alert, Button, Card, TextAreaField, TextField, Loading } from "@/components/ui";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useAdmin } from "@/components/admin/AdminProvider";
 
@@ -99,7 +99,7 @@ export default function AdminServiceEditorPage() {
     </Link>
   );
 
-  if (!isNew && service.loading) return <>{back}<div className="h-96 animate-pulse rounded-2xl bg-surface-tint" /></>;
+  if (!isNew && service.loading) return <>{back}<Loading label="Loading…" height="h-96" /></>;
   if (!isNew && (service.error || !service.data)) {
     return <>{back}<Alert tone="error" title={service.error ? "Could not load this service." : "This service was not found."} /></>;
   }

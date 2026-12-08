@@ -7,7 +7,7 @@ import { ArrowLeft, Megaphone, Save, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdminAnnouncement } from "@/lib/adminData";
 import { formatLongDate } from "@/lib/format";
-import { Alert, Button, TextAreaField, TextField } from "@/components/ui";
+import { Alert, Button, TextAreaField, TextField, Loading } from "@/components/ui";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { PublishedBadge } from "@/components/admin/PublishedBadge";
 import { useAdmin } from "@/components/admin/AdminProvider";
@@ -77,7 +77,7 @@ export default function AdminAnnouncementEditorPage() {
     </Link>
   );
 
-  if (!isNew && announcement.loading) return <>{back}<div className="h-96 animate-pulse rounded-2xl bg-surface-tint" /></>;
+  if (!isNew && announcement.loading) return <>{back}<Loading label="Loading…" height="h-96" /></>;
   if (!isNew && (announcement.error || !announcement.data)) {
     return <>{back}<Alert tone="error" title={announcement.error ? "Could not load this announcement." : "This announcement was not found."} /></>;
   }

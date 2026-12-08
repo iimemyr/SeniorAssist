@@ -6,3 +6,5 @@ export { PasswordField, SelectField, TextAreaField, TextField } from "./Field";
 export { PageHeader } from "./PageHeader";
 export { StatusBadge } from "./StatusBadge";
 export { TextSizeControl } from "./TextSizeControl";
+export { Loading } from "./Loading";
+export { ContrastToggle, DisplayControls } from "./ContrastToggle";

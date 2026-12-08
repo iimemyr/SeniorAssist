@@ -119,6 +119,75 @@ h3 {
   outline-color: var(--sa-accent);
 }
 
+/* High contrast (the "Contrast" switch): pure white, black text, black borders. Every pair 10:1 or more. */
+html[data-contrast="high"],
+html[data-contrast="high"] [data-area] {
+  --sa-bg: #ffffff;
+  --sa-surface: #ffffff;
+  --sa-surface-tint: #f2f2f2;
+  --sa-ink: #000000;
+  --sa-ink-muted: #1f1f1f;
+  --sa-primary: #00403b;
+  --sa-primary-strong: #002b27;
+  --sa-primary-tint: #e6f2ef;
+  --sa-accent-tint: #fff1c2;
+  --sa-accent-strong: #4d2c00;
+  --sa-border: #000000;
+  --sa-border-strong: #000000;
+  --sa-chrome: #000000;
+  --sa-chrome-strong: #262626;
+}
+html[data-contrast="high"] :focus-visible {
+  outline-width: 4px;
+}
+
+/* A short fade when a new page opens (see template.tsx). Turned off by "reduce motion" below. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 180ms ease-out;
+}
+
+/* Printing a service page or a request: plain black on white, no menus, cards kept whole. */
+@media print {
+  html {
+    font-size: 12pt !important;
+  }
+  :root,
+  [data-area] {
+    --sa-bg: #ffffff;
+    --sa-surface: #ffffff;
+    --sa-surface-tint: #ffffff;
+    --sa-ink: #000000;
+    --sa-ink-muted: #333333;
+    --sa-border: #999999;
+  }
+  body {
+    background: #ffffff;
+  }
+  * {
+    box-shadow: none !important;
+  }
+  article,
+  section,
+  li,
+  .rounded-2xl,
+  .rounded-3xl {
+    break-inside: avoid;
+  }
+  .page-in {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -4,7 +4,7 @@ import { AuthActions } from "@/components/landing/AuthActions";
 import { HeroPreview } from "@/components/landing/HeroPreview";
 import { LatestAnnouncements } from "@/components/landing/LatestAnnouncements";
 import { ServiceCategories } from "@/components/landing/ServiceCategories";
-import { LinkButton, TextSizeControl } from "@/components/ui";
+import { DisplayControls, LinkButton } from "@/components/ui";
 import { portalLinks, siteConfig } from "@/lib/site";
 
 const steps = [
@@ -48,7 +48,7 @@ export default function LandingPage() {
         </div>
         <div className="border-t border-line bg-surface-tint">
           <div className="mx-auto flex max-w-6xl justify-end px-4 py-2 sm:px-6">
-            <TextSizeControl />
+            <DisplayControls />
           </div>
         </div>
       </header>

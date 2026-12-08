@@ -5,6 +5,7 @@ import { Megaphone } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { formatLongDate } from "@/lib/format";
 import type { Announcement } from "@/lib/models";
+import { Loading } from "@/components/ui";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: Announcement[] };
 
@@ -24,11 +25,7 @@ export function LatestAnnouncements() {
   }, []);
 
   if (state.status === "loading") {
-    return (
-      <div className="grid gap-5 md:grid-cols-3" aria-busy="true" aria-label="Loading announcements">
-        {[0, 1, 2].map((key) => <div key={key} className="h-44 animate-pulse rounded-3xl bg-surface-tint" />)}
-      </div>
-    );
+    return <Loading label="Loading the news…" count={3} layout="row" />;
   }
 
   if (state.status === "error" || state.items.length === 0) {

@@ -9,7 +9,7 @@ import { useAdminRequest } from "@/lib/adminData";
 import { requestStatuses, statusLabel, type RequestStatus } from "@/lib/models";
 import { formatLongDateTime, shortReference } from "@/lib/format";
 import { nextStepText } from "@/lib/requestStatus";
-import { Alert, Button, Card, StatusBadge } from "@/components/ui";
+import { Alert, Button, Card, StatusBadge, Loading } from "@/components/ui";
 import { RequestTracker } from "@/components/portal/RequestTracker";
 import { useAdmin } from "@/components/admin/AdminProvider";
 
@@ -35,7 +35,7 @@ export default function AdminRequestPage() {
     </Link>
   );
 
-  if (request.loading) return <>{back}<div className="h-96 animate-pulse rounded-2xl bg-surface-tint" /></>;
+  if (request.loading) return <>{back}<Loading label="Loading…" height="h-96" /></>;
   if (request.error || !request.data) {
     return <>{back}<Alert tone="error" title={request.error ? "Could not load this request." : "This request was not found."}
       action={request.error && <Button variant="secondary" onClick={request.reload}>Try again</Button>} /></>;

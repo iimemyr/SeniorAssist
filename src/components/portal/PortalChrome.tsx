@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { ClipboardList, HeartHandshake, House, LifeBuoy, LogIn, LogOut, Megaphone, Search, Star, type LucideIcon } from "lucide-react";
 import { useSession } from "@/lib/useSession";
 import { portalLinks } from "@/lib/site";
-import { TextSizeControl } from "@/components/ui";
+import { DisplayControls } from "@/components/ui";
 
 type NavItem = { href: string; label: string; short: string; icon: LucideIcon; match: string[]; inBottomBar: boolean };
 
@@ -72,7 +72,7 @@ export function PortalHeader() {
 
       <div className="border-b border-line bg-surface-tint">
         <div className="mx-auto flex max-w-6xl justify-end px-4 py-2 sm:px-6">
-          <TextSizeControl />
+          <DisplayControls />
         </div>
       </div>
     </header>
