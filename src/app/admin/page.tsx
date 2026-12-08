@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Plus, RefreshCw } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { LogOut, Plus, RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Announcement, AssistanceRequest, Role, Service, RequestStatus } from "@/lib/models";
 import { requestStatuses, statusLabel } from "@/lib/models";
@@ -20,7 +21,8 @@ const blankAnnouncement: AnnouncementDraft = { title: "", body: "", published: f
 const sections: Section[] = ["Requests", "Services", "Announcements", "Users"];
 
 export default function AdminPage() {
-  const { user, role, loading } = useSession();
+  const router = useRouter();
+  const { user, role, loading, signOut } = useSession();
   const authorized = role === "admin";
   const [section, setSection] = useState<Section>("Requests");
   const [requests, setRequests] = useState<AssistanceRequest[]>([]);
@@ -62,6 +64,11 @@ export default function AdminPage() {
     root.setAttribute("data-area-root", "admin");
     return () => root.removeAttribute("data-area-root");
   }, []);
+
+  async function logOut() {
+    await signOut();
+    router.push("/login");
+  }
 
   async function updateStatus(id: string | number, status: RequestStatus) {
     setNotice("");
@@ -149,10 +156,11 @@ export default function AdminPage() {
           <span className="rounded-md bg-accent px-2.5 py-1 text-sm font-bold tracking-wide text-ink">ADMIN</span>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <span className="text-base">{user?.user_metadata?.full_name || user?.email}</span>
-          <Link href="/dashboard" className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
-            <ArrowLeft aria-hidden className="size-5" />View senior site
-          </Link>
+          <span className="text-base">Signed in as <strong>{user?.user_metadata?.full_name || user?.email}</strong></span>
+          <button type="button" onClick={() => void logOut()}
+            className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
+            <LogOut aria-hidden className="size-5" />Log out
+          </button>
         </div>
       </div>
     </header>

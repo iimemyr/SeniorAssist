@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { homeFor, lookupRole } from "@/lib/useSession";
 import { AuthCard } from "@/components/AuthCard";
 import { Alert, Button, PasswordField, TextField } from "@/components/ui";
 
@@ -20,19 +21,21 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
+    if (error || !data.user) {
+      setLoading(false);
+      setError(error?.message ?? "We could not log you in. Please try again.");
       return;
     }
 
-    router.push("/dashboard");
+    // Administrators go straight to the admin area; everyone else to their dashboard.
+    const role = await lookupRole(data.user.id);
+    setLoading(false);
+    router.push(homeFor(role));
     router.refresh();
   }
 
