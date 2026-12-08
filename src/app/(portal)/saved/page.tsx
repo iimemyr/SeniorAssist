@@ -3,7 +3,7 @@
 import { Search, Star } from "lucide-react";
 import { useSavedServices, useServices } from "@/lib/portalData";
 import { portalLinks } from "@/lib/site";
-import { EmptyState, LinkButton, PageHeader } from "@/components/ui";
+import { EmptyState, LinkButton, PageHeader, Loading } from "@/components/ui";
 import { ServiceCard, ServiceGrid } from "@/components/portal/ServiceCard";
 
 export default function SavedPage() {
@@ -15,7 +15,7 @@ export default function SavedPage() {
     <>
       <PageHeader title="Saved services" description="Services you saved on this device, so you can find them again quickly." />
       {services.loading ? (
-        <ServiceGrid>{[0, 1].map((key) => <div key={key} className="h-72 animate-pulse rounded-3xl bg-surface-tint" />)}</ServiceGrid>
+        <Loading label="Loading your saved services…" count={2} height="h-72" layout="grid" />
       ) : savedServices.length === 0 ? (
         <EmptyState icon={<Star aria-hidden className="size-8" />} title="No saved services yet"
           action={<LinkButton href={portalLinks.services} icon={<Search aria-hidden className="size-5" />}>Find a service</LinkButton>}>

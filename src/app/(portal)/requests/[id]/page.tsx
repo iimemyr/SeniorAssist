@@ -9,7 +9,7 @@ import { useMyRequest } from "@/lib/portalData";
 import { formatLongDateTime, shortReference } from "@/lib/format";
 import { nextStepText } from "@/lib/requestStatus";
 import { portalLinks, siteConfig } from "@/lib/site";
-import { Alert, Button, Card, EmptyState, LinkButton, StatusBadge } from "@/components/ui";
+import { Alert, Button, Card, EmptyState, LinkButton, StatusBadge, Loading } from "@/components/ui";
 import { LoginPrompt } from "@/components/portal/LoginPrompt";
 import { RequestTracker } from "@/components/portal/RequestTracker";
 
@@ -35,9 +35,9 @@ export default function RequestDetailPage() {
     </Link>
   );
 
-  if (loading) return <>{back}<div className="h-96 animate-pulse rounded-3xl bg-surface-tint" /></>;
+  if (loading) return <>{back}<Loading label="Loading…" height="h-96" /></>;
   if (!user) return <>{back}<LoginPrompt title="Please log in to see this request">Your requests are private. Log in with the account you used to send it.</LoginPrompt></>;
-  if (request.loading) return <>{back}<div className="h-96 animate-pulse rounded-3xl bg-surface-tint" aria-label="Loading request" /></>;
+  if (request.loading) return <>{back}<Loading label="Loading your request…" height="h-96" /></>;
   if (request.error) {
     return <>{back}<Alert tone="error" title="We could not load this request right now."
       action={<Button variant="secondary" onClick={request.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Try again</Button>} /></>;

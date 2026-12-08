@@ -6,7 +6,7 @@ import { useSession } from "@/lib/useSession";
 import { useMyRequests } from "@/lib/portalData";
 import { formatLongDate, shortReference } from "@/lib/format";
 import { portalLinks } from "@/lib/site";
-import { Alert, Button, EmptyState, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
+import { Alert, Button, EmptyState, LinkButton, PageHeader, StatusBadge, Loading } from "@/components/ui";
 import { LoginPrompt } from "@/components/portal/LoginPrompt";
 import { RequestProgressBar } from "@/components/portal/RequestTracker";
 
@@ -33,7 +33,7 @@ export default function RequestsPage() {
         <Alert tone="error" title="We could not load your requests right now."
           action={<Button variant="secondary" onClick={requests.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Try again</Button>} />
       ) : requests.loading ? (
-        <div className="space-y-4">{[0, 1].map((key) => <div key={key} className="h-44 animate-pulse rounded-2xl bg-surface-tint" />)}</div>
+        <Loading label="Loading your requests…" count={2} />
       ) : requests.data.length === 0 ? (
         <EmptyState title="You have no requests yet"
           action={<LinkButton href={portalLinks.services} icon={<Search aria-hidden className="size-5" />}>Find a service</LinkButton>}>

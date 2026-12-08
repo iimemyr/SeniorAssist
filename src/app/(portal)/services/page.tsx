@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RefreshCw, Search, Star } from "lucide-react";
 import { useSavedServices, useServices } from "@/lib/portalData";
 import { portalLinks } from "@/lib/site";
-import { Alert, Button, EmptyState, LinkButton, PageHeader, TextField } from "@/components/ui";
+import { Alert, Button, EmptyState, LinkButton, PageHeader, TextField, Loading } from "@/components/ui";
 import { ServiceCard, ServiceGrid } from "@/components/portal/ServiceCard";
 
 /** Keeps the chosen category in the address (?category=Health) so Back and bookmarks work. */
@@ -68,7 +68,7 @@ export default function ServicesPage() {
         <Alert tone="error" title="We could not load the services right now."
           action={<Button variant="secondary" onClick={services.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Try again</Button>} />
       ) : services.loading ? (
-        <ServiceGrid>{[0, 1, 2].map((key) => <div key={key} className="h-72 animate-pulse rounded-3xl bg-surface-tint" />)}</ServiceGrid>
+        <Loading label="Loading services…" count={3} height="h-72" layout="grid" />
       ) : visible.length === 0 ? (
         <EmptyState title="No services found"
           action={<Button variant="secondary" onClick={() => { setDraft(""); setSearch(""); chooseCategory("All"); }}>Show all services</Button>}>

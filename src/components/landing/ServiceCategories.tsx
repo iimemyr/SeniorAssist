@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { portalLinks } from "@/lib/site";
-import { Alert, Button } from "@/components/ui";
+import { Alert, Button, Loading } from "@/components/ui";
 
 type Category = { name: string; icon: string; examples: string[]; count: number };
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; categories: Category[] };
@@ -44,11 +44,7 @@ export function ServiceCategories() {
   }
 
   if (state.status === "loading") {
-    return (
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-5" aria-busy="true" aria-label="Loading services">
-        {[0, 1, 2].map((key) => <div key={key} className="h-48 animate-pulse rounded-3xl bg-surface-tint" />)}
-      </div>
-    );
+    return <Loading label="Loading services…" count={3} height="h-48" layout="grid" />;
   }
 
   return (

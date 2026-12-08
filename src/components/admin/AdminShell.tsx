@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { BookOpenText, ClipboardList, LayoutDashboard, LogOut, Megaphone, Users, type LucideIcon } from "lucide-react";
 import { useSession } from "@/lib/useSession";
 import { useAdmin } from "@/components/admin/AdminProvider";
+import { ContrastToggle } from "@/components/ui";
 
 type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean; showPending?: boolean };
 
@@ -62,15 +63,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="font-display text-2xl font-semibold">SeniorAssist</span>
             <span className="rounded-md bg-accent px-2 py-0.5 text-sm font-bold tracking-wide text-ink">ADMIN</span>
           </Link>
-          <button type="button" onClick={() => void logOut()}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong lg:hidden">
-            <LogOut aria-hidden className="size-5" />Log out
-          </button>
+          <div className="flex flex-wrap gap-3 lg:hidden">
+            <ContrastToggle />
+            <button type="button" onClick={() => void logOut()}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
+              <LogOut aria-hidden className="size-5" />Log out
+            </button>
+          </div>
         </div>
         <nav aria-label="Admin" className="border-t border-white/20 px-3 py-3 lg:flex-1 lg:border-t-0 lg:px-3">{nav}</nav>
         <div className="hidden border-t border-white/20 p-4 lg:block">
           <p className="truncate text-sm text-white/90">Signed in as</p>
           <p className="truncate font-semibold">{name}</p>
+          <div className="mt-3 [&>button]:w-full [&>button]:justify-center"><ContrastToggle /></div>
           <button type="button" onClick={() => void logOut()}
             className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
             <LogOut aria-hidden className="size-5" />Log out

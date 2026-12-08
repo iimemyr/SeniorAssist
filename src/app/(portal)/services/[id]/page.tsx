@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ArrowLeft, Building2, Check, HandHelping, Printer, RefreshCw } from "lucide-react";
 import { useSavedServices, useService } from "@/lib/portalData";
 import { portalLinks } from "@/lib/site";
-import { Alert, Button, Card, EmptyState, LinkButton } from "@/components/ui";
+import { Alert, Button, Card, EmptyState, LinkButton, Loading } from "@/components/ui";
 import { SaveButton } from "@/components/portal/ServiceCard";
 
 export default function ServiceDetailPage() {
@@ -22,7 +22,7 @@ export default function ServiceDetailPage() {
   );
 
   if (service.loading) {
-    return <>{back}<div className="mt-6 h-96 animate-pulse rounded-3xl bg-surface-tint" aria-label="Loading service" /></>;
+    return <>{back}<div className="mt-6"><Loading label="Loading this service…" height="h-96" /></div></>;
   }
   if (service.error) {
     return <>{back}<Alert tone="error" className="mt-6" title="We could not load this service right now."

@@ -3,8 +3,25 @@ export type TextSize = (typeof textSizes)[number];
 
 export const textSizeStorageKey = "seniorassist-text-size";
 
-/** Runs in <head> before paint: copies the saved size onto <html data-text-size>. */
-export const textSizeScript = `(function(){try{var s=localStorage.getItem("${textSizeStorageKey}");if(s==="large"||s==="larger")document.documentElement.setAttribute("data-text-size",s)}catch(e){}})()`;
+export const contrastStorageKey = "seniorassist-contrast";
+
+/** Runs in <head> before paint: copies the saved text size and contrast onto <html>. */
+export const textSizeScript = `(function(){try{var d=document.documentElement,s=localStorage.getItem("${textSizeStorageKey}");if(s==="large"||s==="larger")d.setAttribute("data-text-size",s);if(localStorage.getItem("${contrastStorageKey}")==="high")d.setAttribute("data-contrast","high")}catch(e){}})()`;
+
+export function readHighContrast() {
+  return typeof document !== "undefined" && document.documentElement.getAttribute("data-contrast") === "high";
+}
+
+export function applyHighContrast(on: boolean) {
+  const root = document.documentElement;
+  if (on) root.setAttribute("data-contrast", "high");
+  else root.removeAttribute("data-contrast");
+  try {
+    localStorage.setItem(contrastStorageKey, on ? "high" : "normal");
+  } catch {
+    // Storage can be unavailable; the setting still applies for this visit.
+  }
+}
 
 export function readTextSize(): TextSize {
   if (typeof document === "undefined") return "normal";

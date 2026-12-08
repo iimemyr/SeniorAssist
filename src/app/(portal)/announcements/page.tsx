@@ -3,7 +3,7 @@
 import { Megaphone, RefreshCw } from "lucide-react";
 import { useAnnouncements } from "@/lib/portalData";
 import { formatLongDate } from "@/lib/format";
-import { Alert, Button, EmptyState, PageHeader } from "@/components/ui";
+import { Alert, Button, EmptyState, PageHeader, Loading } from "@/components/ui";
 
 export default function AnnouncementsPage() {
   const news = useAnnouncements();
@@ -15,7 +15,7 @@ export default function AnnouncementsPage() {
         <Alert tone="error" title="We could not load the news right now."
           action={<Button variant="secondary" onClick={news.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Try again</Button>} />
       ) : news.loading ? (
-        <div className="space-y-5">{[0, 1].map((key) => <div key={key} className="h-44 animate-pulse rounded-3xl bg-surface-tint" />)}</div>
+        <Loading label="Loading the news…" count={2} />
       ) : news.data.length === 0 ? (
         <EmptyState icon={<Megaphone aria-hidden className="size-8" />} title="No news right now">New announcements from the office will appear here.</EmptyState>
       ) : (
