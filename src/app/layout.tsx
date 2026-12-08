@@ -1,19 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Literata } from "next/font/google";
+import { InlineScript } from "@/components/InlineScript";
+import { ResumeAfterLogin } from "@/components/ResumeAfterLogin";
+import { textSizeScript } from "@/lib/textSize";
+import { SessionProvider } from "@/lib/useSession";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Body: designed by the Braille Institute for low-vision readers.
+const body = Atkinson_Hyperlegible_Next({
+  variable: "--font-body",
   subsets: ["latin"],
+  // Next has no size-matching data for this font yet, so name the fallback ourselves.
+  adjustFontFallback: false,
+  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Headings: a warm reading serif.
+const heading = Literata({
+  variable: "--font-heading",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "SeniorAssist | Senior Citizen Support Portal",
+  // Each page section names itself (for example "Services | SeniorAssist"), so screen readers and tabs say where you are.
+  title: { default: "SeniorAssist | Help for senior citizens", template: "%s | SeniorAssist" },
   description:
     "Find senior citizen assistance programs, community services, and helpful information in one place.",
 };
@@ -26,9 +36,19 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${body.variable} ${heading.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        {/* Applies the saved text size before the first paint, so the page does not jump. */}
+        <InlineScript html={textSizeScript} />
+      </head>
+      <body className="flex min-h-full flex-col bg-bg font-sans text-ink">
+        <SessionProvider>
+          <ResumeAfterLogin />
+          {children}
+        </SessionProvider>
+      </body>
     </html>
   );
 }

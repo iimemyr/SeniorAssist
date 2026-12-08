@@ -1,121 +1,106 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LogIn, Mail } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { lookupRole } from "@/lib/useSession";
+import { destinationFor, peekReturnPath } from "@/lib/returnPath";
+import { useRedirectIfSignedIn } from "@/lib/useRedirectIfSignedIn";
+import { emailProblem, friendlyAuthError } from "@/lib/authErrors";
+import { AuthCard } from "@/components/AuthCard";
+import { Alert, Button, PasswordField, TextField } from "@/components/ui";
+
+type Errors = { email?: string; password?: string };
 
 export default function LoginPage() {
   const router = useRouter();
+  const { checking } = useRedirectIfSignedIn();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [message, setMessage] = useState("");
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [backToRequest, setBackToRequest] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => setBackToRequest(Boolean(peekReturnPath()?.startsWith("/requests/new"))));
+  }, []);
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    if (loading) return;
+    const found: Errors = {};
+    const emailError = emailProblem(email);
+    if (emailError) found.email = emailError;
+    if (!password) found.password = "Please enter your password.";
+    setErrors(found);
+    setMessage("");
+    setUnconfirmed(false);
+    setResent(false);
+    if (found.email || found.password) return;
+
     setLoading(true);
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
+    if (error || !data.user) {
+      setLoading(false);
+      const friendly = friendlyAuthError(error);
+      setMessage(friendly.message);
+      setUnconfirmed(Boolean(friendly.unconfirmed));
+      if (friendly.field) setErrors({ [friendly.field]: " " });
       return;
     }
 
-    router.push("/");
+    // Administrators go to the admin area; everyone else to where they were, or their dashboard.
+    const role = await lookupRole(data.user.id);
+    setLoading(false);
+    router.push(destinationFor(role));
     router.refresh();
   }
 
+  async function resendConfirmation() {
+    const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+    if (error) setMessage(friendlyAuthError(error).message);
+    else setResent(true);
+  }
+
+  if (checking) return <AuthCard title="Log in" description="One moment…"><p className="text-lg text-ink-muted">Checking if you are already logged in…</p></AuthCard>;
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f4f8f5] p-5">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <div className="mb-7 text-center">
-          <div className="mb-3 text-4xl">🌿</div>
-          <h1 className="text-3xl font-bold text-[#245c40]">
-            SeniorAssist
-          </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Senior Citizen Support Portal
-          </p>
-        </div>
-
-        <h2 className="mb-2 text-xl font-semibold text-gray-800">
-          Welcome Back!
-        </h2>
-        <p className="mb-6 text-sm text-gray-500">
-          Log in to access your SeniorAssist account.
-        </p>
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none focus:border-[#397354]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Enter your password"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none focus:border-[#397354]"
-            />
-          </div>
-
-          {error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-[#397354] px-4 py-3 font-semibold text-white transition hover:bg-[#2d5d43] disabled:opacity-60"
-          >
-            {loading ? "Logging in..." : "Log In"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-gray-600">
-          Don&apos;t have an account?{" "}
-          <Link
-            href="/signup"
-            className="font-semibold text-[#397354] hover:underline"
-          >
-            Sign Up
+    <AuthCard
+      title="Welcome back"
+      description={backToRequest ? "Log in, and we will take you back to your request." : "Log in to ask for help and follow your requests."}
+      footer={<>Don&apos;t have an account?{" "}
+        <Link href="/signup" className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4">Create an account</Link></>}
+    >
+      <form onSubmit={handleLogin} noValidate className="space-y-6">
+        {message && (
+          <Alert tone="error" title={message}
+            action={unconfirmed && (resent
+              ? <p className="font-semibold">We sent the email again. Please check your inbox and spam folder.</p>
+              : <Button variant="secondary" onClick={() => void resendConfirmation()} icon={<Mail aria-hidden className="size-5" />}>Send the email again</Button>)} />
+        )}
+        <TextField label="Email address" type="email" required autoComplete="email" inputMode="email" value={email}
+          error={errors.email?.trim() || undefined} aria-invalid={errors.email ? true : undefined}
+          onChange={(event) => { setEmail(event.target.value); setErrors((current) => ({ ...current, email: undefined })); }}
+          placeholder="name@example.com" />
+        <div>
+          <PasswordField label="Password" required autoComplete="current-password" value={password}
+            error={errors.password?.trim() || undefined} aria-invalid={errors.password ? true : undefined}
+            onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined })); }} />
+          <Link href="/forgot-password" className="mt-3 inline-flex min-h-12 items-center rounded-xl px-1 text-lg font-semibold text-primary underline underline-offset-4">
+            Forgot your password?
           </Link>
-        </p>
-
-        <Link
-          href="/"
-          className="mt-5 block text-center text-sm text-gray-500 hover:underline"
-        >
-          Back to Home
-        </Link>
-      </div>
-    </main>
+        </div>
+        <Button type="submit" size="lg" disabled={loading} className="w-full" icon={<LogIn aria-hidden className="size-6" />}>
+          {loading ? "Logging in…" : "Log in"}
+        </Button>
+      </form>
+    </AuthCard>
   );
 }
