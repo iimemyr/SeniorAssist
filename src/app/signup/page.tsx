@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MailCheck, Mail, UserPlus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { destinationFor, peekReturnPath } from "@/lib/returnPath";
 import { useRedirectIfSignedIn } from "@/lib/useRedirectIfSignedIn";
 import { emailProblem, friendlyAuthError, newPasswordProblem } from "@/lib/authErrors";
 import { AuthCard } from "@/components/AuthCard";
@@ -24,6 +25,11 @@ export default function SignupPage() {
   const [sentTo, setSentTo] = useState("");
   const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [backToRequest, setBackToRequest] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => setBackToRequest(Boolean(peekReturnPath()?.startsWith("/requests/new"))));
+  }, []);
 
   async function handleSignup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,7 +61,7 @@ export default function SignupPage() {
 
     if (data.session) {
       // New accounts are always normal users.
-      router.push("/dashboard");
+      router.push(destinationFor("user"));
       router.refresh();
     } else {
       setSentTo(email.trim());
@@ -80,7 +86,7 @@ export default function SignupPage() {
             <li>Open your email.</li>
             <li>Find the message from SeniorAssist. If it is not there, look in the Spam folder.</li>
             <li>Press the link inside the email.</li>
-            <li>Come back here and log in.</li>
+            <li>{backToRequest ? "Log in, and we will take you back to your request." : "Come back here and log in."}</li>
           </ol>
           {message && <Alert tone="error" className="w-full">{message}</Alert>}
           {resent

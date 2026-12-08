@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, Mail } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { homeFor, lookupRole } from "@/lib/useSession";
+import { lookupRole } from "@/lib/useSession";
+import { destinationFor, peekReturnPath } from "@/lib/returnPath";
 import { useRedirectIfSignedIn } from "@/lib/useRedirectIfSignedIn";
 import { emailProblem, friendlyAuthError } from "@/lib/authErrors";
 import { AuthCard } from "@/components/AuthCard";
@@ -24,6 +25,11 @@ export default function LoginPage() {
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [backToRequest, setBackToRequest] = useState(false);
+
+  useEffect(() => {
+    queueMicrotask(() => setBackToRequest(Boolean(peekReturnPath()?.startsWith("/requests/new"))));
+  }, []);
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,10 +56,10 @@ export default function LoginPage() {
       return;
     }
 
-    // Administrators go straight to the admin area; everyone else to their dashboard.
+    // Administrators go to the admin area; everyone else to where they were, or their dashboard.
     const role = await lookupRole(data.user.id);
     setLoading(false);
-    router.push(homeFor(role));
+    router.push(destinationFor(role));
     router.refresh();
   }
 
@@ -68,7 +74,7 @@ export default function LoginPage() {
   return (
     <AuthCard
       title="Welcome back"
-      description="Log in to ask for help and follow your requests."
+      description={backToRequest ? "Log in, and we will take you back to your request." : "Log in to ask for help and follow your requests."}
       footer={<>Don&apos;t have an account?{" "}
         <Link href="/signup" className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4">Create an account</Link></>}
     >

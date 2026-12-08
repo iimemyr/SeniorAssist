@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { ClipboardList, HeartHandshake, House, LifeBuoy, LogIn, LogOut, Megaphone, Search, Star, type LucideIcon } from "lucide-react";
 import { useSession } from "@/lib/useSession";
 import { portalLinks } from "@/lib/site";
-import { DisplayControls } from "@/components/ui";
+import { rememberReturnPath } from "@/lib/returnPath";
+import { DisplayMenu } from "@/components/ui";
 
 type NavItem = { href: string; label: string; short: string; icon: LucideIcon; match: string[]; inBottomBar: boolean };
 
@@ -22,7 +23,7 @@ function isActive(pathname: string, item: NavItem) {
   return item.match.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-/** Top bar for every portal page: logo, who is signed in, labeled navigation and text size. */
+/** Top bar for every portal page: logo, who is signed in, the Accessibility button and labeled navigation. */
 export function PortalHeader() {
   const pathname = usePathname();
   const { user, loading, signOut } = useSession();
@@ -31,25 +32,27 @@ export function PortalHeader() {
   return (
     <header className="print:hidden">
       <div className="bg-chrome text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="inline-flex min-h-12 items-center gap-3">
-            <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-surface text-primary">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-1.5 sm:gap-x-6 sm:gap-y-3 sm:px-6 sm:py-3">
+          <Link href="/" className="inline-flex min-h-12 items-center gap-1.5 sm:gap-3">
+            <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-surface text-primary sm:size-10">
               <HeartHandshake className="size-6" />
             </span>
-            <span className="font-display text-2xl font-semibold">SeniorAssist</span>
+            <span className="font-display text-lg font-semibold sm:text-2xl">SeniorAssist</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
             {name && <span className="hidden text-lg sm:inline">Signed in as <strong>{name}</strong></span>}
             {!loading && (user ? (
               <button type="button" onClick={() => void signOut()}
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 text-lg font-semibold hover:bg-chrome-strong">
-                <LogOut aria-hidden className="size-5" />Log out
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-3 text-lg font-semibold hover:bg-chrome-strong sm:px-4">
+                <LogOut aria-hidden className="hidden size-5 sm:block" />Log out
               </button>
             ) : (
-              <Link href="/login" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-surface px-4 text-lg font-semibold text-primary-strong hover:bg-accent-tint">
-                <LogIn aria-hidden className="size-5" />Log in
+              <Link href="/login" onClick={() => rememberReturnPath(window.location.pathname + window.location.search)}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-surface px-3 text-lg font-semibold text-primary-strong hover:bg-accent-tint sm:px-4">
+                <LogIn aria-hidden className="hidden size-5 sm:block" />Log in
               </Link>
             ))}
+            <DisplayMenu onDark />
           </div>
         </div>
 
@@ -68,12 +71,6 @@ export function PortalHeader() {
             })}
           </ul>
         </nav>
-      </div>
-
-      <div className="border-b border-line bg-surface-tint">
-        <div className="mx-auto flex max-w-6xl justify-end px-4 py-2 sm:px-6">
-          <DisplayControls />
-        </div>
       </div>
     </header>
   );

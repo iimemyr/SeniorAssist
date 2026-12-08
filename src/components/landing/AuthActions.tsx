@@ -23,11 +23,12 @@ export function AuthActions({ place }: { place: "header" | "hero" }) {
 
   if (place === "header") {
     return user ? (
-      <LinkButton href={portalLinks.dashboard} icon={<LayoutDashboard aria-hidden className="size-5" />}>My dashboard</LinkButton>
+      <LinkButton href={portalLinks.dashboard} size="header" icon={<LayoutDashboard aria-hidden className="hidden size-5 sm:block" />}>My dashboard</LinkButton>
     ) : (
       <div className="flex flex-wrap gap-3">
-        <LinkButton href="/login" variant="secondary">Log in</LinkButton>
-        <LinkButton href="/signup">Create account</LinkButton>
+        <LinkButton href="/login" variant="secondary" size="header">Log in</LinkButton>
+        {/* On phones the big "Create a free account" button below does this job. */}
+        <div className="hidden sm:block"><LinkButton href="/signup">Create account</LinkButton></div>
       </div>
     );
   }

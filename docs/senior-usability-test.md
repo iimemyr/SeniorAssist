@@ -26,7 +26,7 @@ Read each task aloud and give it to them on a printed card in large type. Do not
 | # | Task (read this aloud) | It went well if they… |
 |---|---|---|
 | 1 | "Open SeniorAssist. Tell me, in your own words, what this website is for." | Explain it roughly ("help for seniors", "ask the office") from the landing page. |
-| 2 | "The words are a bit small for you. Make them bigger." | Find **Text size** and press **A+** or **A++**. |
+| 2 | "The words are a bit small for you. Make them bigger." | Open the **Accessibility** button (figure icon) and press **A+** or **A++**. Note whether they found the icon without help. |
 | 3 | "Find out what you need to bring to apply for a senior citizen ID." | Go to Services, open the service, read **What to bring**. |
 | 4 | "Keep this service so you can find it again later." | Press **Save**, and can find it again under **Saved**. |
 | 5 | "Log in with this account." *(give them the test email and password on a card)* | Log in; if they make a mistake, understand the message. |
@@ -34,7 +34,7 @@ Read each task aloud and give it to them on a printed card in large type. Do not
 | 7 | "Write down the number you would give the office if you called them about this." | Find the reference number (for example SA-4F2C1A). |
 | 8 | "Later, you want to know how your request is going. Find that out." | Go to **My requests**, open the request, read the status and "What happens next". |
 | 9 | "You are stuck and want to talk to a person. Where would you look?" | Find **Help** (or the help box) and the office or phone number. |
-| 10 | *(optional)* "The screen looks too pale for you. Can you make it clearer?" | Find **High contrast**. |
+| 10 | *(optional)* "The screen looks too pale for you. Can you make it clearer?" | Open the **Accessibility** button again and turn on **High contrast**. |
 
 While they work, note:
 - **Completed?** Yes / with help / no.

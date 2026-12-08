@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Literata } from "next/font/google";
 import { InlineScript } from "@/components/InlineScript";
+import { ResumeAfterLogin } from "@/components/ResumeAfterLogin";
 import { textSizeScript } from "@/lib/textSize";
 import { SessionProvider } from "@/lib/useSession";
 import "./globals.css";
@@ -43,7 +44,10 @@ export default function RootLayout({
         <InlineScript html={textSizeScript} />
       </head>
       <body className="flex min-h-full flex-col bg-bg font-sans text-ink">
-        <SessionProvider>{children}</SessionProvider>
+        <SessionProvider>
+          <ResumeAfterLogin />
+          {children}
+        </SessionProvider>
       </body>
     </html>
   );

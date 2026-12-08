@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, MessageCircleQuestion, Phone } from "lucide-react";
 import type { ReactNode } from "react";
-import { DisplayControls } from "@/components/ui";
+import { DisplayMenu } from "@/components/ui";
 import { siteConfig } from "@/lib/site";
 
 /** Shared frame for the login, signup and password pages, with a help line under the card. */
@@ -12,7 +12,7 @@ export function AuthCard({ title, description, children, footer }: { title: stri
         <Link href="/" className="inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-lg font-semibold text-primary underline underline-offset-4">
           <ArrowLeft aria-hidden className="size-5" />Back to home
         </Link>
-        <DisplayControls />
+        <div className="ml-auto"><DisplayMenu /></div>
       </div>
       <div className="w-full max-w-lg rounded-3xl bg-surface p-7 shadow-sm ring-1 ring-line sm:p-10">
         <p className="font-display text-2xl font-semibold text-primary">SeniorAssist</p>
