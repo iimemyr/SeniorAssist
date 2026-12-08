@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Literata } from "next/font/google";
 import { textSizeScript } from "@/lib/textSize";
+import { SessionProvider } from "@/lib/useSession";
 import "./globals.css";
 
 // Body: designed by the Braille Institute for low-vision readers.
@@ -39,7 +40,9 @@ export default function RootLayout({
         {/* Applies the saved text size before the first paint, so the page does not jump. */}
         <script dangerouslySetInnerHTML={{ __html: textSizeScript }} />
       </head>
-      <body className="flex min-h-full flex-col bg-bg font-sans text-ink">{children}</body>
+      <body className="flex min-h-full flex-col bg-bg font-sans text-ink">
+        <SessionProvider>{children}</SessionProvider>
+      </body>
     </html>
   );
 }

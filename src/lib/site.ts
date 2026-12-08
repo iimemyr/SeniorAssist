@@ -12,12 +12,15 @@ export const siteConfig = {
   helpHours: "",
 };
 
-/** Links into the dashboard tabs (they become real pages in Phase 2). */
+/** Addresses of the senior portal pages. */
 export const portalLinks = {
   dashboard: "/dashboard",
-  services: "/dashboard?tab=services",
-  announcements: "/dashboard?tab=announcements",
-  help: "/dashboard?tab=faq",
-  requests: "/dashboard?tab=requests",
-  category: (name: string) => `/dashboard?tab=services&category=${encodeURIComponent(name)}`,
+  services: "/services",
+  saved: "/saved",
+  announcements: "/announcements",
+  help: "/help",
+  requests: "/requests",
+  newRequest: (serviceId?: string) => (serviceId ? `/requests/new?service=${encodeURIComponent(serviceId)}` : "/requests/new"),
+  service: (id: string) => `/services/${encodeURIComponent(id)}`,
+  category: (name: string) => `/services?category=${encodeURIComponent(name)}`,
 };

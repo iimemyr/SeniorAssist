@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import type { Role } from "@/lib/models";
@@ -19,12 +19,15 @@ async function lookupRole(userId: string): Promise<Role> {
   return !error && data?.role === "admin" ? "admin" : "user";
 }
 
+const SessionContext = createContext<Session | null>(null);
+
 /**
- * The signed-in user and their role. Used by every page so they all agree.
+ * Looks up the signed-in user and their role once for the whole app (placed in the root layout),
+ * so every page and component agrees and nothing asks Supabase twice.
  * The role only changes what the screen shows; Supabase row-level security
  * still decides what data each account can read or change.
  */
-export function useSession(): Session {
+export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,7 +56,7 @@ export function useSession(): Session {
     };
   }, []);
 
-  return {
+  const value: Session = {
     user,
     role,
     loading,
@@ -61,4 +64,13 @@ export function useSession(): Session {
       await supabase.auth.signOut();
     },
   };
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+/** The signed-in user and their role, from the nearest SessionProvider. */
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error("useSession must be used inside <SessionProvider> (see src/app/layout.tsx).");
+  return session;
 }

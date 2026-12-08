@@ -1,0 +1,18 @@
+import { PortalBottomBar, PortalHeader } from "@/components/portal/PortalChrome";
+
+/** Shared frame for the senior portal: same header, navigation and footer on every page. */
+export default function PortalLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-bg text-ink">
+      <a href="#main" className="sr-only rounded-xl bg-primary px-5 py-3 text-lg font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-30">
+        Skip to main content
+      </a>
+      <PortalHeader />
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">{children}</main>
+      <footer className="border-t border-line pb-28 pt-6 text-center text-base text-ink-muted md:pb-6 print:hidden">
+        SeniorAssist · Please check requirements with the office responsible for each service · Student project
+      </footer>
+      <PortalBottomBar />
+    </div>
+  );
+}
