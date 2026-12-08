@@ -42,7 +42,7 @@ export function TextSizeControl({ onDark = false }: { onDark?: boolean }) {
             aria-label={`${option.label}: ${option.name}`}
             aria-pressed={active}
             onClick={() => choose(option.size)}
-            className={`inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 px-2 font-bold transition-colors ${option.className} ${tone}`}
+            className={`inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 px-2 font-bold ${option.className} ${tone}`}
           >
             {option.label}
           </button>
