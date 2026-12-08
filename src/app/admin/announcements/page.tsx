@@ -70,7 +70,7 @@ export default function AdminAnnouncementsPage() {
               {news.data.map((item) => (
                 <tr key={item.id} className="hover:bg-primary-tint/60">
                   <td className={td}>
-                    <Link href={`/admin/announcements/${item.id}`} className="font-bold text-primary underline underline-offset-4">{item.title}</Link>
+                    <Link href={`/admin/announcements/${item.id}`} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-4">{item.title}</Link>
                     <span className="mt-0.5 line-clamp-1 block text-sm text-ink-muted">{item.body}</span>
                   </td>
                   <td className={`${td} whitespace-nowrap`}>{formatShortDateTime(item.created_at)}</td>

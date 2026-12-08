@@ -29,6 +29,13 @@ New accounts have the `user` role. Database policies allow users to read their o
 
 The migration seeds six service topics only if the services table is empty. Existing request rows remain in the database. Older rows with no `user_id` are visible to administrators, but cannot be linked to an account automatically.
 
+## Design and accessibility
+
+- [UI/UX enhancement plan](docs/ui-ux-enhancement-plan.md): what was built in each phase and what is still open.
+- [Senior-friendly design rules](.claude/skills/senior-friendly-ui/SKILL.md) and the [color palette](.claude/skills/senior-friendly-ui/palette.md) (WCAG AAA text contrast).
+- [Accessibility check](docs/accessibility-check.md): results for every page and how to run the check again.
+- [Senior usability test](docs/senior-usability-test.md): a 30-minute test script for trying SeniorAssist with older adults and office staff.
+
 ## Development checks
 
 ```bash

@@ -64,7 +64,7 @@ export default function AdminServicesPage() {
                 return (
                   <tr key={item.id} className="hover:bg-primary-tint/60">
                     <td className={td}>
-                      <Link href={`/admin/services/${item.id}`} className="flex items-center gap-3 font-bold text-primary underline underline-offset-4">
+                      <Link href={`/admin/services/${item.id}`} className="flex min-h-12 items-center gap-3 font-bold text-primary underline underline-offset-4">
                         <span aria-hidden className="text-2xl no-underline">{item.icon}</span>{item.title}
                       </Link>
                       <span className="mt-0.5 block text-sm text-ink-muted">{item.office}</span>

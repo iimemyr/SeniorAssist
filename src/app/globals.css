@@ -26,7 +26,7 @@
 /* The admin area wraps its pages in data-area="admin": same utilities, navy slate skin. */
 [data-area="admin"] {
   --sa-bg: #f3f5f9;
-  --sa-ink-muted: #455266;
+  --sa-ink-muted: #3b4759;
   --sa-primary: #24344d;
   --sa-primary-strong: #1a2638;
   --sa-primary-tint: #e4e9f2;

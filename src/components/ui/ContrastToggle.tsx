@@ -23,7 +23,7 @@ export function ContrastToggle() {
     <button type="button" role="switch" aria-checked={on} onClick={toggle}
       className={`inline-flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 text-base font-bold ${on ? "border-accent bg-ink text-white" : "border-line-strong bg-surface text-ink hover:bg-primary-tint"}`}>
       <Contrast aria-hidden className="size-5" />
-      High contrast<span aria-hidden className={`rounded-md px-1.5 text-sm ${on ? "bg-accent text-ink" : "bg-surface-tint text-ink-muted"}`}>{on ? "On" : "Off"}</span>
+      High contrast<span aria-hidden className={`rounded-md px-1.5 text-sm ${on ? "bg-accent text-ink" : "bg-surface-tint text-ink"}`}>{on ? "On" : "Off"}</span>
     </button>
   );
 }

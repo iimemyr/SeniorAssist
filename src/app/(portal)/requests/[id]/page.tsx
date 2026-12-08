@@ -9,7 +9,7 @@ import { useMyRequest } from "@/lib/portalData";
 import { formatLongDateTime, shortReference } from "@/lib/format";
 import { nextStepText } from "@/lib/requestStatus";
 import { portalLinks, siteConfig } from "@/lib/site";
-import { Alert, Button, Card, EmptyState, LinkButton, StatusBadge, Loading } from "@/components/ui";
+import { Alert, Button, Card, EmptyState, LinkButton, PageHeader, StatusBadge, Loading } from "@/components/ui";
 import { LoginPrompt } from "@/components/portal/LoginPrompt";
 import { RequestTracker } from "@/components/portal/RequestTracker";
 
@@ -36,15 +36,15 @@ export default function RequestDetailPage() {
   );
 
   if (loading) return <>{back}<Loading label="Loading…" height="h-96" /></>;
-  if (!user) return <>{back}<LoginPrompt title="Please log in to see this request">Your requests are private. Log in with the account you used to send it.</LoginPrompt></>;
+  if (!user) return <>{back}<PageHeader title="Your request" /><LoginPrompt title="Please log in to see this request">Your requests are private. Log in with the account you used to send it.</LoginPrompt></>;
   if (request.loading) return <>{back}<Loading label="Loading your request…" height="h-96" /></>;
   if (request.error) {
-    return <>{back}<Alert tone="error" title="We could not load this request right now."
+    return <>{back}<PageHeader title="Your request" /><Alert tone="error" title="We could not load this request right now."
       action={<Button variant="secondary" onClick={request.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Try again</Button>} /></>;
   }
   const item = request.data;
   if (!item) {
-    return <>{back}<EmptyState title="We could not find this request"
+    return <>{back}<PageHeader title="Your request" /><EmptyState title="We could not find this request"
       action={<LinkButton href={portalLinks.requests}>See my requests</LinkButton>}>It may belong to a different account.</EmptyState></>;
   }
 

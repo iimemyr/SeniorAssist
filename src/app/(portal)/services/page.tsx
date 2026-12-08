@@ -78,7 +78,7 @@ export default function ServicesPage() {
         <>
           <p role="status" className="mb-4 text-lg text-ink-muted">{visible.length === 1 ? "1 service" : `${visible.length} services`}</p>
           <ServiceGrid>
-            {visible.map((item) => <ServiceCard key={item.id} item={item} saved={isSaved(item.id)} onToggleSave={() => toggle(item.id)} />)}
+            {visible.map((item) => <ServiceCard key={item.id} headingLevel="h2" item={item} saved={isSaved(item.id)} onToggleSave={() => toggle(item.id)} />)}
           </ServiceGrid>
         </>
       )}

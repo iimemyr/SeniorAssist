@@ -81,7 +81,7 @@ export default function AdminRequestPage() {
                 <dt className="text-sm font-bold text-ink-muted">Phone</dt>
                 <dd className="text-lg">
                   {item.contact_number
-                    ? <a href={`tel:${item.contact_number.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4"><Phone aria-hidden className="size-4" />{item.contact_number}</a>
+                    ? <a href={`tel:${item.contact_number.replace(/[^\d+]/g, "")}`} className="inline-flex min-h-12 items-center gap-2 font-semibold text-primary underline underline-offset-4"><Phone aria-hidden className="size-4" />{item.contact_number}</a>
                     : <span className="text-ink-muted">Not given</span>}
                 </dd>
               </div>
