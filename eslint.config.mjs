@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "src/app/page-before-auth-backup.tsx",
+    ".pnpm-store/**",
   ]),
 ]);
 

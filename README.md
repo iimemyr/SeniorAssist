@@ -1,43 +1,38 @@
-
 # SeniorAssist
 
-A Web-Based Senior Citizen Assistance and Community Service Coordination System with AI-Assisted Information Support.
+SeniorAssist is a web application for senior citizen service information, assistance requests, and staff coordination. It follows the revised IT415 final scope: predefined FAQs replace the earlier AI chatbot proposal.
 
-## Project Overview
+## Stack
 
-SeniorAssist is an academic project developed for IT415: Application Development and Emerging Technologies at Davao del Norte State College.
+- Next.js, React, TypeScript, Tailwind CSS
+- Supabase Authentication and PostgreSQL with row level security
+- Git and GitHub; Vercel can be used for deployment
 
-The system aims to organize senior citizen service information and assistance requests through a web-based interface.
+## Set up
 
-## Project Status
+1. Install dependencies with `npm ci`.
+2. Copy `.env.example` to `.env.local` and enter the Supabase project URL and publishable key. Never use a service role key in a `NEXT_PUBLIC_` variable.
+3. Run [the migration](supabase/migrations/202612070001_seniorassist_core.sql) in the Supabase SQL editor, or apply it with the Supabase CLI. It upgrades the existing services and announcements without discarding their rows, creates missing profile and request fields, and applies role and request policies.
+4. Create a normal account through the signup screen.
+5. Promote the first administrator in the Supabase SQL editor, replacing the email with that account's email:
 
-Currently under development.
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where email = 'admin@example.com';
+   ```
 
-## Getting Started
+6. Run `npm run dev` and open [http://localhost:3000](http://localhost:3000). The promoted account can open **Admin area** and assign roles to other users.
 
-Install the project dependencies:
+New accounts have the `user` role. Database policies allow users to read their own requests and submit new pending requests. Administrators can review all requests, update their statuses, manage services and announcements, and assign roles to other accounts. The admin page checks the role for navigation, while Supabase row level policies enforce the actual data access.
+
+The migration seeds six service topics only if the services table is empty. Existing request rows remain in the database. Older rows with no `user_id` are visible to administrators, but cannot be linked to an account automatically.
+
+## Development checks
 
 ```bash
-npm install
+npm run lint
+npm run build
 ```
 
-Run the development server:
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Technology Stack
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Git and GitHub
-- Vercel (planned deployment)
-
-## Note
-
-Features and project details may change during development.
+This is a student project. Confirm service details with the responsible office, and use test data until access controls and privacy procedures have been reviewed for real community use.
