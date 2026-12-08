@@ -41,7 +41,7 @@ export default function SignupPage() {
     }
 
     if (data.session) {
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     } else {
       setSuccess("Your account was created. Please open the email we sent you and confirm it, then log in.");
