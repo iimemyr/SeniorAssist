@@ -1,28 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, RefreshCw, Search } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Plus, RefreshCw, Search } from "lucide-react";
 import { useSession } from "@/lib/useSession";
 import { useMyRequests } from "@/lib/portalData";
-import { formatLongDateTime, shortReference } from "@/lib/format";
+import { formatLongDate, shortReference } from "@/lib/format";
 import { portalLinks } from "@/lib/site";
-import { Alert, Button, Card, EmptyState, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
+import { Alert, Button, EmptyState, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
 import { LoginPrompt } from "@/components/portal/LoginPrompt";
+import { RequestProgressBar } from "@/components/portal/RequestTracker";
 
 export default function RequestsPage() {
   const { user, loading } = useSession();
   const requests = useMyRequests(user?.id);
-  const [justSent, setJustSent] = useState(false);
-
-  // The request form sends people here with ?sent=1 after a successful request.
-  useEffect(() => {
-    queueMicrotask(() => {
-      if (new URLSearchParams(window.location.search).get("sent") === "1") {
-        setJustSent(true);
-        window.history.replaceState(null, "", portalLinks.requests);
-      }
-    });
-  }, []);
 
   if (loading) return <PageHeader title="My requests" description="Loading…" />;
   if (!user) {
@@ -36,20 +26,14 @@ export default function RequestsPage() {
 
   return (
     <>
-      <PageHeader title="My requests" description="Every request you have sent, with its latest status from the office."
+      <PageHeader title="My requests" description="Every request you have sent. Press one to see its progress."
         action={<LinkButton href={portalLinks.newRequest()} size="lg" icon={<Plus aria-hidden className="size-6" />}>New request</LinkButton>} />
-
-      {justSent && (
-        <Alert tone="success" className="mb-6" title="Your request was sent.">
-          The office will review it. Its status below will change as they work on it.
-        </Alert>
-      )}
 
       {requests.error ? (
         <Alert tone="error" title="We could not load your requests right now."
           action={<Button variant="secondary" onClick={requests.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Try again</Button>} />
       ) : requests.loading ? (
-        <div className="space-y-4">{[0, 1].map((key) => <div key={key} className="h-36 animate-pulse rounded-2xl bg-surface-tint" />)}</div>
+        <div className="space-y-4">{[0, 1].map((key) => <div key={key} className="h-44 animate-pulse rounded-2xl bg-surface-tint" />)}</div>
       ) : requests.data.length === 0 ? (
         <EmptyState title="You have no requests yet"
           action={<LinkButton href={portalLinks.services} icon={<Search aria-hidden className="size-5" />}>Find a service</LinkButton>}>
@@ -63,14 +47,23 @@ export default function RequestsPage() {
           <ul className="space-y-4">
             {requests.data.map((item) => (
               <li key={item.id}>
-                <Card>
+                <article className="relative rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-line transition-colors hover:bg-primary-tint/50 hover:ring-primary sm:p-7">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h2 className="font-display text-2xl font-semibold">{item.service_type}</h2>
+                    <div>
+                      <h2 className="font-display text-2xl font-semibold">
+                        <Link href={`${portalLinks.requests}/${encodeURIComponent(String(item.id))}`} className="after:absolute after:inset-0 after:rounded-3xl">
+                          {item.service_type}
+                        </Link>
+                      </h2>
+                      <p className="mt-1 text-base text-ink-muted">Sent {formatLongDate(item.created_at)} · Reference {shortReference(item.id)}</p>
+                    </div>
                     <StatusBadge status={item.status} />
                   </div>
-                  <p className="mt-2 text-base text-ink-muted">Sent {formatLongDateTime(item.created_at)} · Reference {shortReference(item.id)}</p>
-                  {item.message && <p className="mt-4 max-w-prose whitespace-pre-wrap text-lg">{item.message}</p>}
-                </Card>
+                  <div className="mt-5 max-w-xl"><RequestProgressBar status={item.status} /></div>
+                  <span aria-hidden className="mt-5 inline-flex items-center gap-2 text-lg font-semibold text-primary">
+                    See progress<ArrowRight className="size-5" />
+                  </span>
+                </article>
               </li>
             ))}
           </ul>

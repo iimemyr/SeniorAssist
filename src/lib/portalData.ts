@@ -71,6 +71,15 @@ export function useMyRequests(userId: string | undefined) {
   }, `requests:${userId ?? "none"}`);
 }
 
+/** One of the signed-in user's requests. Row-level security returns nothing for other people's requests. */
+export function useMyRequest(id: string, userId: string | undefined) {
+  return useLoad<AssistanceRequest | null>(null, async () => {
+    if (!userId) return { data: null, error: false };
+    const { data, error } = await supabase.from("assistance_requests").select(requestColumns).eq("id", id).maybeSingle();
+    return { data: (data ?? null) as AssistanceRequest | null, error: Boolean(error) };
+  }, `request:${id}:${userId ?? "none"}`);
+}
+
 const savedKey = "seniorassist-bookmarks";
 
 /** Services the person saved on this device (kept in localStorage). */
