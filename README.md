@@ -22,11 +22,19 @@ SeniorAssist is a web application for senior citizen service information, assist
    where email = 'admin@example.com';
    ```
 
-6. Run `npm run dev` and open [http://localhost:3000](http://localhost:3000). The promoted account can open **Admin area** and assign roles to other users.
+6. Allow the password reset link: in Supabase, open **Authentication → URL Configuration** and add `http://localhost:3000/reset-password` to **Redirect URLs** (and your deployed address, such as `https://your-site.vercel.app/reset-password`). Without it, the "Forgot your password?" email opens the Site URL instead of the page where people choose a new password.
+7. Run `npm run dev` and open [http://localhost:3000](http://localhost:3000). Administrators are taken to the admin area when they log in, where they can assign roles to other users; everyone else goes to their dashboard.
 
 New accounts have the `user` role. Database policies allow users to read their own requests and submit new pending requests. Administrators can review all requests, update their statuses, manage services and announcements, and assign roles to other accounts. The admin page checks the role for navigation, while Supabase row level policies enforce the actual data access.
 
 The migration seeds six service topics only if the services table is empty. Existing request rows remain in the database. Older rows with no `user_id` are visible to administrators, but cannot be linked to an account automatically.
+
+## Design and accessibility
+
+- [UI/UX enhancement plan](docs/ui-ux-enhancement-plan.md): what was built in each phase and what is still open.
+- [Senior-friendly design rules](.claude/skills/senior-friendly-ui/SKILL.md) and the [color palette](.claude/skills/senior-friendly-ui/palette.md) (WCAG AAA text contrast).
+- [Accessibility check](docs/accessibility-check.md): results for every page and how to run the check again.
+- [Senior usability test](docs/senior-usability-test.md): a 30-minute test script for trying SeniorAssist with older adults and office staff.
 
 ## Development checks
 
