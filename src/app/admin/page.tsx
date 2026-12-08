@@ -130,7 +130,7 @@ export default function AdminPage() {
     <Card className="mx-auto max-w-xl p-8">
       <h1 className="font-display text-3xl font-semibold">Administrator access required</h1>
       <p className="mt-3 text-lg">{user ? "Your account does not have the administrator role." : "Please log in with an administrator account."}</p>
-      <Link href={user ? "/" : "/login"} className={buttonClass("primary", "md", "mt-6")}>{user ? "Return home" : "Go to login"}</Link>
+      <Link href={user ? "/dashboard" : "/login"} className={buttonClass("primary", "md", "mt-6")}>{user ? "Return home" : "Go to login"}</Link>
     </Card>
   </div>;
 
@@ -150,7 +150,7 @@ export default function AdminPage() {
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <span className="text-base">{user?.user_metadata?.full_name || user?.email}</span>
-          <Link href="/" className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
+          <Link href="/dashboard" className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
             <ArrowLeft aria-hidden className="size-5" />View senior site
           </Link>
         </div>
