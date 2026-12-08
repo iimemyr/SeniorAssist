@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Announcement, AssistanceRequest, Service } from "@/lib/models";
 
-const serviceColumns = "id,icon,title,category,description,details,requirements,office";
-const requestColumns = "id,user_id,full_name,contact_number,service_type,message,status,created_at";
+export const serviceColumns = "id,icon,title,category,description,details,requirements,office";
+export const requestColumns = "id,user_id,full_name,contact_number,service_type,message,status,created_at";
 
-type Loadable<T> = { data: T; loading: boolean; error: boolean; reload: () => void };
+export type Loadable<T> = { data: T; loading: boolean; error: boolean; reload: () => void };
 
 /** Runs `fetcher` after the first render, again whenever `key` changes, and on reload(). */
-function useLoad<T>(initial: T, fetcher: () => Promise<{ data: T; error: boolean }>, key: string): Loadable<T> {
+export function useLoad<T>(initial: T, fetcher: () => Promise<{ data: T; error: boolean }>, key: string): Loadable<T> {
   const [state, setState] = useState({ data: initial, loading: true, error: false });
   const [attempt, setAttempt] = useState(0);
   const fetcherRef = useRef(fetcher);
@@ -45,6 +45,7 @@ export function useServices() {
 /** One service by id; data is null when it does not exist. */
 export function useService(id: string) {
   return useLoad<Service | null>(null, async () => {
+    if (id === "new") return { data: null, error: false }; // the admin editor's "add a service" page
     const { data, error } = await supabase.from("services").select(serviceColumns).eq("id", id).maybeSingle();
     return { data: (data ?? null) as Service | null, error: Boolean(error) };
   }, `service:${id}`);
