@@ -1,26 +1,119 @@
 @import "tailwindcss";
 
+/*
+ * SeniorAssist "Pine & Marigold" palette.
+ * Every text/background pair is WCAG AAA (7:1+). Reasons and the full table:
+ * .claude/skills/senior-friendly-ui/palette.md
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --sa-bg: #fbf7ee;
+  --sa-surface: #ffffff;
+  --sa-surface-tint: #f3eee2;
+  --sa-ink: #1b2a2f;
+  --sa-ink-muted: #3f4e52;
+  --sa-primary: #0f5c56;
+  --sa-primary-strong: #0b4642;
+  --sa-primary-tint: #e3f1ec;
+  --sa-accent: #f4b740;
+  --sa-accent-tint: #fdecc8;
+  --sa-accent-strong: #6b3f00;
+  --sa-border: #d9d3c4;
+  --sa-border-strong: #7c8985;
+  --sa-chrome: #0f5c56;
+  --sa-chrome-strong: #0b4642;
+}
+
+/* The admin area wraps its pages in data-area="admin": same utilities, navy slate skin. */
+[data-area="admin"] {
+  --sa-bg: #f3f5f9;
+  --sa-ink-muted: #455266;
+  --sa-primary: #24344d;
+  --sa-primary-strong: #1a2638;
+  --sa-primary-tint: #e4e9f2;
+  --sa-chrome: #24344d;
+  --sa-chrome-strong: #1a2638;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--sa-bg);
+  --color-surface: var(--sa-surface);
+  --color-surface-tint: var(--sa-surface-tint);
+  --color-ink: var(--sa-ink);
+  --color-ink-muted: var(--sa-ink-muted);
+  --color-primary: var(--sa-primary);
+  --color-primary-strong: var(--sa-primary-strong);
+  --color-primary-tint: var(--sa-primary-tint);
+  --color-accent: var(--sa-accent);
+  --color-accent-tint: var(--sa-accent-tint);
+  --color-accent-strong: var(--sa-accent-strong);
+  --color-line: var(--sa-border);
+  --color-line-strong: var(--sa-border-strong);
+  --color-chrome: var(--sa-chrome);
+  --color-chrome-strong: var(--sa-chrome-strong);
+
+  --color-status-pending: #7c3d00;
+  --color-status-pending-bg: #fef0c7;
+  --color-status-review: #4a3a8c;
+  --color-status-review-bg: #ece8f8;
+  --color-status-approved: #14532d;
+  --color-status-approved-bg: #dcf2e3;
+  --color-status-completed: #0b4642;
+  --color-status-completed-bg: #e3f1ec;
+  --color-status-declined: #8a1c1c;
+  --color-status-declined-bg: #fde3e1;
+  --color-status-info: #1e3a8a;
+  --color-status-info-bg: #e0e9fb;
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Text size: the senior site starts at 18px; the A / A+ / A++ control raises it. */
+html {
+  font-size: 112.5%;
+}
+html[data-text-size="large"] {
+  font-size: 125%;
+}
+html[data-text-size="larger"] {
+  font-size: 137.5%;
+}
+/* Admin pages are denser (16px) whatever the senior text size is. Set by the admin page. */
+html[data-area-root="admin"] {
+  font-size: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--sa-bg);
+  color: var(--sa-ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+:focus-visible {
+  outline: 3px solid var(--sa-primary);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* On dark chrome (nav bars), focus uses marigold so it stays visible. */
+.bg-chrome :focus-visible,
+.bg-primary:focus-visible {
+  outline-color: var(--sa-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
