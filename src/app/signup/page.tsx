@@ -1,10 +1,11 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { AuthCard } from "@/components/AuthCard";
+import { Alert, Button, PasswordField, TextField } from "@/components/ui";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -43,112 +44,30 @@ export default function SignupPage() {
       router.push("/");
       router.refresh();
     } else {
-      setSuccess("Account created! Please check your email to confirm your registration before logging in.");
+      setSuccess("Your account was created. Please open the email we sent you and confirm it, then log in.");
     }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f4f8f5] p-5">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-        <div className="mb-7 text-center">
-          <div className="mb-3 text-4xl">🌿</div>
-          <h1 className="text-3xl font-bold text-[#245c40]">
-            SeniorAssist
-          </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Senior Citizen Support Portal
-          </p>
-        </div>
-
-        <h2 className="mb-2 text-xl font-semibold text-gray-800">
-          Create an Account
-        </h2>
-        <p className="mb-6 text-sm text-gray-500">
-          Register to access SeniorAssist services.
-        </p>
-
-        <form onSubmit={handleSignup} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
-              Full Name
-            </label>
-            <input
-              type="text"
-              required
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              placeholder="Enter your full name"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none focus:border-[#397354]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter your email"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none focus:border-[#397354]"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Create a password (at least 6 characters)"
-              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-800 outline-none focus:border-[#397354]"
-            />
-          </div>
-
-          {error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </p>
-          )}
-
-          {success && (
-            <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
-              {success}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-lg bg-[#397354] px-4 py-3 font-semibold text-white transition hover:bg-[#2d5d43] disabled:opacity-60"
-          >
-            {loading ? "Creating Account..." : "Create Account"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-gray-600">
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-[#397354] hover:underline"
-          >
-            Log In
-          </Link>
-        </p>
-
-        <Link
-          href="/"
-          className="mt-5 block text-center text-sm text-gray-500 hover:underline"
-        >
-          Back to Home
-        </Link>
-      </div>
-    </main>
+    <AuthCard
+      title="Create an account"
+      description="A free account lets you ask for help and follow your requests."
+      footer={<>Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-primary underline underline-offset-4">Log in</Link></>}
+    >
+      <form onSubmit={handleSignup} className="space-y-6">
+        <TextField label="Full name" required autoComplete="name" value={fullName}
+          onChange={(event) => setFullName(event.target.value)} />
+        <TextField label="Email address" type="email" required autoComplete="email" value={email}
+          onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
+        <PasswordField label="Password" hint="At least 6 letters or numbers." required minLength={6} autoComplete="new-password"
+          value={password} onChange={(event) => setPassword(event.target.value)} />
+        {error && <Alert tone="error">{error}</Alert>}
+        {success && <Alert tone="success">{success}</Alert>}
+        <Button type="submit" size="lg" disabled={loading} className="w-full">
+          {loading ? "Creating your account…" : "Create account"}
+        </Button>
+      </form>
+    </AuthCard>
   );
 }

@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { User } from "@supabase/supabase-js";
+import { ArrowLeft, Plus, RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import type { Announcement, AssistanceRequest, Role, Service, RequestStatus } from "@/lib/models";
 import { requestStatuses, statusLabel } from "@/lib/models";
+import { useSession } from "@/lib/useSession";
+import { formatLongDateTime, shortReference } from "@/lib/format";
+import { Alert, Button, Card, EmptyState, StatusBadge, TextAreaField, TextField, buttonClass } from "@/components/ui";
 
 type Profile = { id: string; full_name: string | null; email: string | null; role: Role };
 type Section = "Requests" | "Services" | "Announcements" | "Users";
@@ -14,10 +17,11 @@ type AnnouncementDraft = { id?: string; title: string; body: string; published: 
 
 const blankService: ServiceDraft = { icon: "📋", title: "", category: "", description: "", details: [], requirements: [], office: "" };
 const blankAnnouncement: AnnouncementDraft = { title: "", body: "", published: false };
+const sections: Section[] = ["Requests", "Services", "Announcements", "Users"];
 
 export default function AdminPage() {
-  const [user, setUser] = useState<User | null>(null);
-  const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const { user, role, loading } = useSession();
+  const authorized = role === "admin";
   const [section, setSection] = useState<Section>("Requests");
   const [requests, setRequests] = useState<AssistanceRequest[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -49,38 +53,21 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    async function checkAccess() {
-      const { data: { user: currentUser } } = await supabase.auth.getUser();
-      if (!active) return;
-      setUser(currentUser);
-      if (!currentUser) {
-        setAuthorized(false);
-        return;
-      }
-      const { data, error: profileError } = await supabase.from("profiles").select("role").eq("id", currentUser.id).single();
-      if (!active) return;
-      const allowed = !profileError && data?.role === "admin";
-      setAuthorized(allowed);
-      if (allowed) await loadAll();
-    }
-    void checkAccess();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        setUser(null);
-        setAuthorized(false);
-        setRequests([]);
-        setProfiles([]);
-      }
-    });
-    return () => { active = false; subscription.unsubscribe(); };
-  }, [loadAll]);
+    if (authorized) queueMicrotask(() => void loadAll());
+  }, [authorized, loadAll]);
+
+  // Admin pages use the denser 16px base, whatever text size the senior site is set to.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-area-root", "admin");
+    return () => root.removeAttribute("data-area-root");
+  }, []);
 
   async function updateStatus(id: string | number, status: RequestStatus) {
     setNotice("");
     const { error: updateError } = await supabase.from("assistance_requests").update({ status }).eq("id", id);
     if (updateError) setError(updateError.message);
-    else { setNotice("Request status updated."); await loadAll(); }
+    else { setNotice(`Status changed to ${statusLabel[status]}.`); await loadAll(); }
   }
 
   async function saveService(event: React.FormEvent<HTMLFormElement>) {
@@ -132,117 +119,143 @@ export default function AdminPage() {
     else { setNotice("Announcement deleted."); await loadAll(); }
   }
 
-  async function changeRole(id: string, role: Role) {
-    const { error: roleError } = await supabase.rpc("set_user_role", { target_user_id: id, new_role: role });
+  async function changeRole(id: string, newRole: Role) {
+    const { error: roleError } = await supabase.rpc("set_user_role", { target_user_id: id, new_role: newRole });
     if (roleError) setError(roleError.message);
     else { setNotice("User role updated."); await loadAll(); }
   }
 
-  if (authorized === null) return <main className="min-h-screen bg-[#f5f7f2] p-8">Checking administrator access…</main>;
-  if (!authorized) return <main className="min-h-screen bg-[#f5f7f2] p-8">
-    <div className="mx-auto max-w-xl rounded-2xl bg-white p-8"><h1 className="text-2xl font-bold">Administrator access required</h1>
-      <p className="mt-3">{user ? "Your account does not have the administrator role." : "Please log in with an administrator account."}</p>
-      <Link href={user ? "/" : "/login"} className="mt-5 inline-block font-semibold text-green-800 underline">{user ? "Return home" : "Go to login"}</Link>
-    </div>
-  </main>;
+  if (loading) return <div data-area="admin" className="min-h-screen bg-bg p-8 text-lg text-ink">Checking administrator access…</div>;
+  if (!authorized) return <div data-area="admin" className="min-h-screen bg-bg p-8 text-ink">
+    <Card className="mx-auto max-w-xl p-8">
+      <h1 className="font-display text-3xl font-semibold">Administrator access required</h1>
+      <p className="mt-3 text-lg">{user ? "Your account does not have the administrator role." : "Please log in with an administrator account."}</p>
+      <Link href={user ? "/" : "/login"} className={buttonClass("primary", "md", "mt-6")}>{user ? "Return home" : "Go to login"}</Link>
+    </Card>
+  </div>;
 
-  return <main className="min-h-screen bg-[#f5f7f2] p-4 text-gray-800 sm:p-8">
-    <div className="mx-auto max-w-6xl">
-      <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <div><Link href="/" className="text-sm font-semibold text-green-800">← SeniorAssist</Link><h1 className="mt-2 text-3xl font-bold">Admin area</h1>
-          <p className="mt-1 text-sm text-gray-600">Manage requests, service information, announcements, and account roles.</p></div>
-        <span className="rounded-full bg-white px-4 py-2 text-sm">{user?.email}</span>
-      </header>
+  const stats: [string, number][] = [
+    ["Pending requests", requests.filter((item) => item.status === "pending").length],
+    ["All requests", requests.length],
+    ["Services", services.length],
+    ["Published announcements", announcements.filter((item) => item.published).length],
+  ];
+
+  return <div data-area="admin" className="min-h-screen bg-bg text-ink">
+    <header className="bg-chrome text-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-8">
+        <div className="flex items-center gap-3">
+          <span className="font-display text-2xl font-semibold">SeniorAssist</span>
+          <span className="rounded-md bg-accent px-2.5 py-1 text-sm font-bold tracking-wide text-ink">ADMIN</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="text-base">{user?.user_metadata?.full_name || user?.email}</span>
+          <Link href="/" className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
+            <ArrowLeft aria-hidden className="size-5" />View senior site
+          </Link>
+        </div>
+      </div>
+    </header>
+
+    <main className="mx-auto max-w-6xl p-4 sm:p-8">
+      <div className="mb-7">
+        <h1 className="font-display text-3xl font-semibold">Admin area</h1>
+        <p className="mt-1 text-ink-muted">Manage requests, service information, announcements, and account roles.</p>
+      </div>
       <nav aria-label="Admin sections" className="mb-6 flex flex-wrap gap-2">
-        {(["Requests", "Services", "Announcements", "Users"] as Section[]).map((item) => <button key={item} onClick={() => { setSection(item); setNotice(""); setError(""); }}
-          className={`rounded-xl px-4 py-3 font-semibold ${section === item ? "bg-[#174d38] text-white" : "bg-white"}`}>{item}</button>)}
+        {sections.map((item) => <button key={item} onClick={() => { setSection(item); setNotice(""); setError(""); }} aria-current={section === item ? "page" : undefined}
+          className={`min-h-12 rounded-xl px-5 font-semibold transition-colors ${section === item ? "bg-primary text-white" : "bg-surface text-ink ring-1 ring-line hover:bg-primary-tint"}`}>{item}</button>)}
       </nav>
-      {notice && <p role="status" className="mb-5 rounded-xl bg-green-50 p-4 text-green-900">{notice}</p>}
-      {error && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-red-900">{error} <button onClick={() => void loadAll()} className="underline">Refresh</button></p>}
+      {notice && <Alert tone="success" className="mb-5">{notice}</Alert>}
+      {error && <Alert tone="error" className="mb-5" title={error}
+        action={<Button variant="secondary" onClick={() => void loadAll()} icon={<RefreshCw aria-hidden className="size-5" />}>Refresh</Button>} />}
       <div className="mb-7 grid gap-4 sm:grid-cols-4">
-        {[["Pending requests", requests.filter((item) => item.status === "pending").length], ["All requests", requests.length], ["Services", services.length], ["Published announcements", announcements.filter((item) => item.published).length]].map(([label, count]) =>
-          <div key={label} className="rounded-2xl bg-white p-5 shadow-sm"><p className="text-sm text-gray-600">{label}</p><p className="mt-2 text-3xl font-bold text-[#174d38]">{count}</p></div>)}
+        {stats.map(([label, count]) =>
+          <div key={label} className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-line"><p className="text-ink-muted">{label}</p><p className="mt-1 font-display text-4xl font-semibold text-primary">{count}</p></div>)}
       </div>
 
       {section === "Requests" && <section>
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Assistance requests ({requests.length})</h2>
-          <button className="text-sm font-semibold text-green-800 underline" onClick={() => void loadAll()}>Refresh</button></div>
-        <div className="space-y-4">{requests.map((item) => <article key={item.id} className="rounded-2xl bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-2xl font-semibold">Assistance requests ({requests.length})</h2>
+          <Button variant="secondary" onClick={() => void loadAll()} icon={<RefreshCw aria-hidden className="size-5" />}>Refresh</Button></div>
+        <div className="space-y-4">{requests.map((item) => <Card key={item.id} className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div><h3 className="text-lg font-bold">{item.service_type}</h3><p className="text-sm text-gray-600">{item.full_name} · {item.contact_number || "No contact reference"}</p>
-              <p className="mt-1 text-xs text-gray-500">{new Date(item.created_at).toLocaleString()} · {item.id}</p></div>
-            <label className="text-sm font-semibold">Status<select className="ml-2 rounded-lg border p-2 font-normal" value={item.status}
-              onChange={(event) => void updateStatus(item.id, event.target.value as RequestStatus)}>
-              {requestStatuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}
-            </select></label>
+            <div>
+              <div className="flex flex-wrap items-center gap-3"><h3 className="text-xl font-bold">{item.service_type}</h3><StatusBadge status={item.status} /></div>
+              <p className="mt-1 text-ink-muted">{item.full_name} · {item.contact_number || "No contact number"}</p>
+              <p className="mt-1 text-ink-muted">{formatLongDateTime(item.created_at)} · {shortReference(item.id)}</p>
+            </div>
+            <label className="font-semibold">Change status
+              <select className="ml-2 min-h-12 rounded-xl border-2 border-line-strong bg-surface px-3 font-normal" value={item.status}
+                onChange={(event) => void updateStatus(item.id, event.target.value as RequestStatus)}>
+                {requestStatuses.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}
+              </select></label>
           </div>
-          {item.message && <p className="mt-4 whitespace-pre-wrap border-t pt-4 text-sm">{item.message}</p>}
-        </article>)}</div>
-        {requests.length === 0 && <p className="rounded-xl bg-white p-6">No requests have been submitted.</p>}
+          {item.message && <p className="mt-4 whitespace-pre-wrap border-t border-line pt-4">{item.message}</p>}
+        </Card>)}</div>
+        {requests.length === 0 && <EmptyState title="No requests yet">New requests from seniors will appear here.</EmptyState>}
       </section>}
 
       {section === "Services" && <section>
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Services ({services.length})</h2>
-          <button onClick={() => setServiceDraft({ ...blankService })} className="rounded-xl bg-[#174d38] px-4 py-3 font-semibold text-white">Add service</button></div>
-        {serviceDraft && <form onSubmit={saveService} className="mb-6 grid gap-4 rounded-2xl bg-white p-5 shadow-sm sm:grid-cols-2">
-          <h3 className="sm:col-span-2 text-lg font-bold">{serviceDraft.id ? "Edit service" : "New service"}</h3>
-          <Field label="Title" value={serviceDraft.title} onChange={(value) => setServiceDraft({ ...serviceDraft, title: value })} required />
-          <Field label="Category" value={serviceDraft.category} onChange={(value) => setServiceDraft({ ...serviceDraft, category: value })} required />
-          <Field label="Icon" value={serviceDraft.icon} onChange={(value) => setServiceDraft({ ...serviceDraft, icon: value })} />
-          <Field label="Responsible office" value={serviceDraft.office} onChange={(value) => setServiceDraft({ ...serviceDraft, office: value })} required />
-          <Field label="Description" value={serviceDraft.description} onChange={(value) => setServiceDraft({ ...serviceDraft, description: value })} required wide />
-          <TextArea label="Details (one per line)" value={serviceDraft.details.join("\n")} onChange={(value) => setServiceDraft({ ...serviceDraft, details: value.split("\n").map((line) => line.trim()) })} />
-          <TextArea label="Requirements (one per line)" value={serviceDraft.requirements.join("\n")} onChange={(value) => setServiceDraft({ ...serviceDraft, requirements: value.split("\n").map((line) => line.trim()) })} />
-          <div className="sm:col-span-2 flex gap-3"><button disabled={saving} className="rounded-xl bg-[#174d38] px-5 py-3 font-semibold text-white disabled:opacity-50">Save service</button>
-            <button type="button" onClick={() => setServiceDraft(null)} className="rounded-xl border px-5 py-3">Cancel</button></div>
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-2xl font-semibold">Services ({services.length})</h2>
+          <Button onClick={() => setServiceDraft({ ...blankService })} icon={<Plus aria-hidden className="size-5" />}>Add service</Button></div>
+        {serviceDraft && <form onSubmit={saveService} className="mb-6 grid gap-5 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line sm:grid-cols-2">
+          <h3 className="font-display text-xl font-semibold sm:col-span-2">{serviceDraft.id ? "Edit service" : "New service"}</h3>
+          <TextField label="Title" required maxLength={200} value={serviceDraft.title} onChange={(event) => setServiceDraft({ ...serviceDraft, title: event.target.value })} />
+          <TextField label="Category" required maxLength={200} value={serviceDraft.category} onChange={(event) => setServiceDraft({ ...serviceDraft, category: event.target.value })} />
+          <TextField label="Icon" hint="One emoji, such as 📋" maxLength={200} value={serviceDraft.icon} onChange={(event) => setServiceDraft({ ...serviceDraft, icon: event.target.value })} />
+          <TextField label="Responsible office" required maxLength={200} value={serviceDraft.office} onChange={(event) => setServiceDraft({ ...serviceDraft, office: event.target.value })} />
+          <TextField label="Description" required wide maxLength={200} value={serviceDraft.description} onChange={(event) => setServiceDraft({ ...serviceDraft, description: event.target.value })} />
+          <TextAreaField label="What this service offers" hint="One item per line." rows={5} maxLength={5000} value={serviceDraft.details.join("\n")}
+            onChange={(event) => setServiceDraft({ ...serviceDraft, details: event.target.value.split("\n").map((line) => line.trim()) })} />
+          <TextAreaField label="What to bring" hint="One item per line." rows={5} maxLength={5000} value={serviceDraft.requirements.join("\n")}
+            onChange={(event) => setServiceDraft({ ...serviceDraft, requirements: event.target.value.split("\n").map((line) => line.trim()) })} />
+          <div className="flex gap-3 sm:col-span-2"><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save service"}</Button>
+            <Button variant="secondary" onClick={() => setServiceDraft(null)}>Cancel</Button></div>
         </form>}
-        <div className="space-y-3">{services.map((item) => <article key={item.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm">
-          <div><h3 className="font-bold">{item.icon} {item.title}</h3><p className="text-sm text-gray-600">{item.category} · {item.description}</p></div>
-          <div className="flex gap-3"><button onClick={() => setServiceDraft({ ...item })} className="font-semibold text-green-800 underline">Edit</button>
-            <button onClick={() => void deleteService(item.id)} className="font-semibold text-red-700 underline">Delete</button></div>
-        </article>)}</div>
+        <div className="space-y-3">{services.map((item) => <Card key={item.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div><h3 className="text-lg font-bold"><span aria-hidden>{item.icon}</span> {item.title}</h3><p className="text-ink-muted">{item.category} · {item.description}</p></div>
+          <div className="flex gap-3"><Button variant="secondary" onClick={() => setServiceDraft({ ...item })}>Edit</Button>
+            <Button variant="danger" onClick={() => void deleteService(item.id)}>Delete</Button></div>
+        </Card>)}</div>
       </section>}
 
       {section === "Announcements" && <section>
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Announcements ({announcements.length})</h2>
-          <button onClick={() => setAnnouncementDraft({ ...blankAnnouncement })} className="rounded-xl bg-[#174d38] px-4 py-3 font-semibold text-white">Add announcement</button></div>
-        {announcementDraft && <form onSubmit={saveAnnouncement} className="mb-6 space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h3 className="text-lg font-bold">{announcementDraft.id ? "Edit announcement" : "New announcement"}</h3>
-          <Field label="Title" value={announcementDraft.title} onChange={(value) => setAnnouncementDraft({ ...announcementDraft, title: value })} required />
-          <TextArea label="Message" value={announcementDraft.body} onChange={(value) => setAnnouncementDraft({ ...announcementDraft, body: value })} required />
-          <label className="flex items-center gap-2"><input type="checkbox" checked={announcementDraft.published} onChange={(event) => setAnnouncementDraft({ ...announcementDraft, published: event.target.checked })} />Publish now</label>
-          <div className="flex gap-3"><button disabled={saving} className="rounded-xl bg-[#174d38] px-5 py-3 font-semibold text-white disabled:opacity-50">Save announcement</button>
-            <button type="button" onClick={() => setAnnouncementDraft(null)} className="rounded-xl border px-5 py-3">Cancel</button></div>
+        <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-2xl font-semibold">Announcements ({announcements.length})</h2>
+          <Button onClick={() => setAnnouncementDraft({ ...blankAnnouncement })} icon={<Plus aria-hidden className="size-5" />}>Add announcement</Button></div>
+        {announcementDraft && <form onSubmit={saveAnnouncement} className="mb-6 space-y-5 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line">
+          <h3 className="font-display text-xl font-semibold">{announcementDraft.id ? "Edit announcement" : "New announcement"}</h3>
+          <TextField label="Title" required maxLength={200} value={announcementDraft.title} onChange={(event) => setAnnouncementDraft({ ...announcementDraft, title: event.target.value })} />
+          <TextAreaField label="Message" required rows={5} maxLength={5000} value={announcementDraft.body} onChange={(event) => setAnnouncementDraft({ ...announcementDraft, body: event.target.value })} />
+          <label className="flex min-h-12 items-center gap-3 text-lg font-semibold">
+            <input type="checkbox" className="size-6 accent-primary" checked={announcementDraft.published}
+              onChange={(event) => setAnnouncementDraft({ ...announcementDraft, published: event.target.checked })} />Publish now
+          </label>
+          <div className="flex gap-3"><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save announcement"}</Button>
+            <Button variant="secondary" onClick={() => setAnnouncementDraft(null)}>Cancel</Button></div>
         </form>}
-        <div className="space-y-3">{announcements.map((item) => <article key={item.id} className="rounded-2xl bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap justify-between gap-4"><div><h3 className="font-bold">{item.title}</h3><span className="text-xs text-gray-500">{item.published ? "Published" : "Draft"}</span></div>
-            <div className="flex gap-3"><button onClick={() => setAnnouncementDraft({ id: item.id, title: item.title, body: item.body, published: item.published })} className="font-semibold text-green-800 underline">Edit</button>
-              <button onClick={() => void deleteAnnouncement(item.id)} className="font-semibold text-red-700 underline">Delete</button></div></div>
-          <p className="mt-3 whitespace-pre-wrap text-sm">{item.body}</p>
-        </article>)}</div>
+        <div className="space-y-3">{announcements.map((item) => <Card key={item.id} className="p-5">
+          <div className="flex flex-wrap justify-between gap-4">
+            <div><h3 className="text-lg font-bold">{item.title}</h3>
+              <span className={`mt-1 inline-block rounded-full px-3 py-0.5 text-sm font-semibold ${item.published ? "bg-status-approved-bg text-status-approved" : "bg-surface-tint text-ink-muted"}`}>{item.published ? "Published" : "Draft"}</span></div>
+            <div className="flex gap-3"><Button variant="secondary" onClick={() => setAnnouncementDraft({ id: item.id, title: item.title, body: item.body, published: item.published })}>Edit</Button>
+              <Button variant="danger" onClick={() => void deleteAnnouncement(item.id)}>Delete</Button></div>
+          </div>
+          <p className="mt-3 whitespace-pre-wrap">{item.body}</p>
+        </Card>)}</div>
       </section>}
 
       {section === "Users" && <section>
-        <h2 className="mb-3 text-xl font-bold">Account roles ({profiles.length})</h2>
-        <p className="mb-5 text-sm text-gray-600">New accounts start as users. Administrators can grant or remove administrator access for other accounts.</p>
-        <div className="space-y-3">{profiles.map((profile) => <article key={profile.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm">
-          <div><h3 className="font-bold">{profile.full_name || profile.email || profile.id}</h3><p className="text-sm text-gray-600">{profile.email}</p></div>
-          <label className="text-sm font-semibold">Role<select className="ml-2 rounded-lg border p-2 font-normal" value={profile.role} disabled={profile.id === user?.id}
-            onChange={(event) => void changeRole(profile.id, event.target.value as Role)}>
-            <option value="user">User</option><option value="admin">Administrator</option>
-          </select></label>
-        </article>)}</div>
+        <h2 className="mb-2 font-display text-2xl font-semibold">Account roles ({profiles.length})</h2>
+        <p className="mb-5 text-ink-muted">New accounts start as users. Administrators can grant or remove administrator access for other accounts.</p>
+        <div className="space-y-3">{profiles.map((profile) => <Card key={profile.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div><h3 className="text-lg font-bold">{profile.full_name || profile.email || profile.id}</h3><p className="text-ink-muted">{profile.email}</p></div>
+          <label className="font-semibold">Role
+            <select className="ml-2 min-h-12 rounded-xl border-2 border-line-strong bg-surface px-3 font-normal disabled:opacity-60" value={profile.role} disabled={profile.id === user?.id}
+              onChange={(event) => void changeRole(profile.id, event.target.value as Role)}>
+              <option value="user">User</option><option value="admin">Administrator</option>
+            </select></label>
+        </Card>)}</div>
       </section>}
-    </div>
-  </main>;
-}
-
-function Field({ label, value, onChange, required = false, wide = false }: { label: string; value: string; onChange: (value: string) => void; required?: boolean; wide?: boolean }) {
-  return <label className={`block text-sm font-semibold ${wide ? "sm:col-span-2" : ""}`}>{label}
-    <input required={required} maxLength={200} className="mt-1 w-full rounded-lg border p-3 font-normal" value={value} onChange={(event) => onChange(event.target.value)} /></label>;
-}
-
-function TextArea({ label, value, onChange, required = false }: { label: string; value: string; onChange: (value: string) => void; required?: boolean }) {
-  return <label className="block text-sm font-semibold">{label}
-    <textarea required={required} rows={5} maxLength={5000} className="mt-1 w-full rounded-lg border p-3 font-normal" value={value} onChange={(event) => onChange(event.target.value)} /></label>;
+    </main>
+  </div>;
 }
