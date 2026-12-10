@@ -26,7 +26,7 @@ export function friendlyAuthError(error: AuthError | Error | null | undefined): 
 
   switch (code) {
     case "invalid_credentials":
-      return { message: "That email and password do not match. Please check them and try again. You can press “Show” to see your password.", field: "password" };
+      return { message: "That email and password do not match. Please check them and try again. You can press the eye inside the password box to see what you typed.", field: "password" };
     case "email_not_confirmed":
       return { message: "Please confirm your email address first. Open the email we sent you and press the link inside.", unconfirmed: true };
     case "user_already_exists":

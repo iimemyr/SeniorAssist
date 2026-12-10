@@ -50,9 +50,9 @@ Never mix them. Administrators work only in the admin area: they land on `/admin
 
 **Navigation and layout**
 - Real routes, not state tabs, so the Back button works.
-- Labeled navigation always visible: top bar on desktop, bottom bar with icon + word on phones. No hamburger-only menus for the portal.
+- Labeled navigation always visible: one shared floating white header (`PortalHeader`) on the front page and every portal page, with the nav in it from laptop width; a bottom bar with icon + word on phones and tablets. No hamburger-only menus. Navigation changes with login: "My requests" only appears for logged-in users.
 - Same layout on every page: title at top, main action in the same place, help link always reachable.
-- Text size and high contrast live behind one **Accessibility** button (`DisplayMenu`, the figure icon) at the top right of every page, with the word "Accessibility" beside it from tablet width up. Do not add them back as an always-visible strip (the user's choice).
+- Text size and high contrast live only on the **Settings** page (`/settings`; admin: `/admin/settings`, contrast only), reached from the gear "Settings" link in the header (user's choice, 10 December 2026). Do not add an Accessibility button or a settings strip to other pages.
 - Show where they are: page title matches the nav label; breadcrumbs or "← Back to services" on detail pages.
 - No carousels, autoplay, parallax, pop-ups on arrival, or timers that log them out mid-form.
 

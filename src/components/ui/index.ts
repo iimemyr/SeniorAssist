@@ -8,4 +8,4 @@ export { StatusBadge } from "./StatusBadge";
 export { TextSizeControl } from "./TextSizeControl";
 export { Loading } from "./Loading";
 export { ContrastToggle } from "./ContrastToggle";
-export { DisplayMenu } from "./DisplayMenu";
+export { ErrorSummary, type FieldProblem } from "./ErrorSummary";

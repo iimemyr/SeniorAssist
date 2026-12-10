@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, Phone, Save } from "lucide-react";
+import { ArrowLeft, Mail, MessageSquareText, Phone, Save } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAdminRequest } from "@/lib/adminData";
 import { requestStatuses, statusLabel, type RequestStatus } from "@/lib/models";
 import { formatLongDateTime, shortReference } from "@/lib/format";
 import { nextStepText } from "@/lib/requestStatus";
-import { Alert, Button, Card, StatusBadge, Loading } from "@/components/ui";
+import { Alert, Button, Card, StatusBadge, Loading, TextAreaField } from "@/components/ui";
 import { RequestTracker } from "@/components/portal/RequestTracker";
 import { useAdmin } from "@/components/admin/AdminProvider";
 
@@ -26,6 +26,7 @@ export default function AdminRequestPage() {
   const request = useAdminRequest(id);
   const { notify, refreshCounts } = useAdmin();
   const [choice, setChoice] = useState<RequestStatus | null>(null);
+  const [replyChoice, setReplyChoice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -43,21 +44,55 @@ export default function AdminRequestPage() {
 
   const item = request.data;
   const selected = choice ?? item.status;
+  const savedReply = item.staff_reply ?? "";
+  const replyValue = replyChoice ?? savedReply;
+  const statusChanged = selected !== item.status;
+  const replyChanged = replyValue.trim() !== savedReply.trim();
+  const hasChanges = statusChanged || replyChanged;
 
-  async function setStatus(next: RequestStatus, previous: RequestStatus, isUndo = false) {
+  async function saveChanges(nextStatus: RequestStatus, previousStatus: RequestStatus, nextReply: string, includeReply: boolean, isUndo = false) {
     setSaving(true);
     setError("");
-    const { error: updateError } = await supabase.from("assistance_requests").update({ status: next }).eq("id", item.id);
+    const patch: Record<string, string | null> = {};
+    if (nextStatus !== previousStatus || !includeReply) patch.status = nextStatus;
+    if (includeReply) {
+      const trimmed = nextReply.trim();
+      patch.staff_reply = trimmed || null;
+      patch.replied_at = trimmed ? new Date().toISOString() : null;
+    }
+
+    const { error: updateError } = await supabase.from("assistance_requests").update(patch).eq("id", item.id);
     setSaving(false);
     if (updateError) {
-      setError(`Status was not changed: ${updateError.message}`);
+      const missingColumn = updateError.code === "42703" || updateError.code === "PGRST204" || updateError.message.includes("staff_reply");
+      setError(
+        missingColumn
+          ? "Reply could not be saved because migration 202612100005_request_staff_reply.sql has not been run in Supabase yet."
+          : `Changes were not saved: ${updateError.message}`,
+      );
       return;
     }
+
     setChoice(null);
+    if (includeReply) setReplyChoice(null);
     request.reload();
     refreshCounts();
-    if (isUndo) notify(`Status changed back to ${statusLabel[next]}.`);
-    else notify(`Status changed to ${statusLabel[next]}.`, { label: "Undo", onAction: () => setStatus(previous, next, true) });
+
+    if (isUndo) {
+      notify(`Status changed back to ${statusLabel[nextStatus]}.`);
+    } else if (nextStatus !== previousStatus && includeReply) {
+      notify(`Saved reply and changed status to ${statusLabel[nextStatus]}.`, {
+        label: "Undo status",
+        onAction: () => saveChanges(previousStatus, nextStatus, nextReply, false, true),
+      });
+    } else if (nextStatus !== previousStatus) {
+      notify(`Status changed to ${statusLabel[nextStatus]}.`, {
+        label: "Undo",
+        onAction: () => saveChanges(previousStatus, nextStatus, nextReply, false, true),
+      });
+    } else {
+      notify("Reply saved.");
+    }
   }
 
   return (
@@ -86,6 +121,14 @@ export default function AdminRequestPage() {
                 </dd>
               </div>
               <div className="sm:col-span-2">
+                <dt className="text-sm font-bold text-ink-muted">Account email</dt>
+                <dd className="text-lg">
+                  {item.requester_email
+                    ? <a href={`mailto:${item.requester_email}`} className="inline-flex min-h-12 items-center gap-2 break-all font-semibold text-primary underline underline-offset-4"><Mail aria-hidden className="size-4 shrink-0" />{item.requester_email}</a>
+                    : <span className="text-ink-muted">Not on file</span>}
+                </dd>
+              </div>
+              <div className="sm:col-span-2">
                 <dt className="text-sm font-bold text-ink-muted">Their message</dt>
                 <dd className="mt-1 whitespace-pre-wrap break-words text-lg">{item.message || <span className="text-ink-muted">No message.</span>}</dd>
               </div>
@@ -93,7 +136,7 @@ export default function AdminRequestPage() {
           </Card>
 
           <Card>
-            <form onSubmit={(event) => { event.preventDefault(); if (selected !== item.status) void setStatus(selected, item.status); }}>
+            <form onSubmit={(event) => { event.preventDefault(); if (hasChanges) void saveChanges(selected, item.status, replyValue, replyChanged); }}>
               <fieldset>
                 <legend className="font-display text-xl font-semibold">Change status</legend>
                 <p className="mt-1 text-ink-muted">The senior sees the new status on their request page.</p>
@@ -109,12 +152,27 @@ export default function AdminRequestPage() {
                   ))}
                 </div>
               </fieldset>
+
+              <div className="mt-6 border-t border-line pt-6">
+                <TextAreaField
+                  label="Reply to the senior"
+                  optional
+                  rows={4}
+                  maxLength={1000}
+                  hint="Write clear next steps, what documents to bring, office hours, or why it was declined. The senior sees this in My requests."
+                  value={replyValue}
+                  onChange={(event) => setReplyChoice(event.target.value)}
+                />
+              </div>
+
               {error && <Alert tone="error" className="mt-4">{error}</Alert>}
               <div className="mt-5 flex flex-wrap gap-3">
-                <Button type="submit" disabled={saving || selected === item.status} icon={<Save aria-hidden className="size-5" />}>
-                  {saving ? "Saving…" : selected === item.status ? "No change" : `Save: ${statusLabel[selected]}`}
+                <Button type="submit" disabled={saving || !hasChanges} icon={<Save aria-hidden className="size-5" />}>
+                  {saving ? "Saving…" : !hasChanges ? "No changes" : statusChanged ? `Save: ${statusLabel[selected]}` : "Save reply"}
                 </Button>
-                {selected !== item.status && <Button variant="secondary" onClick={() => setChoice(null)}>Cancel</Button>}
+                {hasChanges && (
+                  <Button variant="secondary" onClick={() => { setChoice(null); setReplyChoice(null); setError(""); }}>Cancel</Button>
+                )}
               </div>
             </form>
           </Card>
@@ -124,6 +182,14 @@ export default function AdminRequestPage() {
           <h2 className="font-display text-xl font-semibold">What the senior sees</h2>
           <div className="mt-5"><RequestTracker status={item.status} /></div>
           <p className="mt-5 rounded-xl bg-surface-tint p-4">{nextStepText[item.status]}</p>
+          {item.staff_reply?.trim() && (
+            <div className="mt-4 rounded-xl border-2 border-primary bg-primary-tint p-4">
+              <p className="flex items-center gap-2 font-bold text-ink">
+                <MessageSquareText aria-hidden className="size-5 text-primary" />Reply from the office
+              </p>
+              <p className="mt-2 whitespace-pre-wrap break-words text-base text-ink">{item.staff_reply}</p>
+            </div>
+          )}
         </Card>
       </div>
     </>

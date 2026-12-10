@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/ticket.html"
+        ],
+        "createdAt": "2026-12-08T12:35:31.102Z",
+        "reason": "Claude: intentional ticket perforation line in a throwaway direction preview, not a card accent"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/ticket.html"
+        ],
+        "createdAt": "2026-12-08T12:35:31.618Z",
+        "reason": "Claude: warm cream is the project's documented palette (senior-friendly-ui/palette.md, less glare for older eyes); user chose to keep the current colors"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/drawn.html"
+        ],
+        "createdAt": "2026-12-08T12:35:32.152Z",
+        "reason": "Claude: warm cream is the project's documented palette (senior-friendly-ui/palette.md, less glare for older eyes); user chose to keep the current colors"
+      }
+    ]
+  }
+}

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, CircleCheck, ClipboardList, LayoutGrid, Megaphone, RefreshCw } from "lucide-react";
-import { useAdminAnnouncements, useAdminRequests } from "@/lib/adminData";
+import { ArrowRight, CircleCheck, ClipboardList, History, LayoutGrid, Megaphone, RefreshCw, UserCog } from "lucide-react";
+import { useActivity, useAdminAnnouncements, useAdminRequests, type Activity } from "@/lib/adminData";
 import { useServices } from "@/lib/portalData";
 import { formatShortDateTime, shortReference } from "@/lib/format";
 import { useSession } from "@/lib/useSession";
@@ -12,11 +12,30 @@ import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 
 const weekMs = 7 * 24 * 60 * 60 * 1000;
 
+const activityIcon: Record<Activity["item_type"], typeof ClipboardList> = {
+  request: ClipboardList,
+  service: LayoutGrid,
+  announcement: Megaphone,
+  user: UserCog,
+};
+
+/** Where an activity entry leads: the item itself while it still exists, otherwise its list. */
+function activityHref(item: Activity) {
+  if (item.action.startsWith("removed")) return item.item_type === "service" ? "/admin/services" : "/admin/announcements";
+  switch (item.item_type) {
+    case "request": return `/admin/requests/${encodeURIComponent(item.item_id)}`;
+    case "service": return `/admin/services/${encodeURIComponent(item.item_id)}`;
+    case "announcement": return `/admin/announcements/${encodeURIComponent(item.item_id)}`;
+    default: return "/admin/users";
+  }
+}
+
 export default function AdminOverviewPage() {
   const { user } = useSession();
   const requests = useAdminRequests();
   const services = useServices();
   const news = useAdminAnnouncements();
+  const activity = useActivity(8);
   const [now, setNow] = useState<number | null>(null);
 
   // Read the clock once in the browser (not during render) for the "last 7 days" count.
@@ -114,6 +133,50 @@ export default function AdminOverviewPage() {
           ))}
         </section>
       </div>
+
+      {/* Management activity: who changed what, and when. Recorded by the database, so nothing is missed. */}
+      <section aria-labelledby="activity-heading" className="mt-6 rounded-2xl bg-surface p-6 shadow-sm ring-1 ring-line">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="activity-heading" className="flex items-center gap-2 font-display text-2xl font-semibold">
+            <History aria-hidden className="size-6 text-primary" />Recent activity
+          </h2>
+          <Button variant="secondary" onClick={activity.reload} disabled={activity.refreshing} icon={<RefreshCw aria-hidden className="size-5" />}>
+            {activity.refreshing ? "Checking…" : "Refresh"}
+          </Button>
+        </div>
+        {activity.loading ? (
+          <p role="status" className="text-ink-muted">Loading…</p>
+        ) : activity.data.missing ? (
+          <Alert tone="info" title="Activity is not being recorded yet">
+            Run the file supabase/migrations/202612100004_admin_activity_log.sql in the Supabase SQL editor to start recording changes.
+          </Alert>
+        ) : activity.error ? (
+          <Alert tone="error" title="Could not load recent activity." action={<Button variant="secondary" onClick={activity.reload}>Try again</Button>} />
+        ) : activity.data.items.length === 0 ? (
+          <p className="text-lg text-ink-muted">No changes yet. Status changes, services, news and role changes will appear here.</p>
+        ) : (
+          <ol className="divide-y divide-line">
+            {activity.data.items.map((item) => {
+              const Icon = activityIcon[item.item_type] ?? ClipboardList;
+              return (
+                <li key={item.id}>
+                  <Link href={activityHref(item)} className="flex items-start gap-3 rounded-xl px-2 py-3 hover:bg-primary-tint">
+                    <span aria-hidden className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary"><Icon className="size-5" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block"><strong>{item.actor_name}</strong> {item.action}: <span className="break-words font-semibold">{item.item_label}</span>
+                        {item.item_type === "request" && <span className="text-ink-muted"> ({shortReference(item.item_id)})</span>}
+                      </span>
+                      <span className="block text-ink-muted">
+                        <time dateTime={item.created_at}>{formatShortDateTime(item.created_at)}</time>{item.detail && ` · ${item.detail}`}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
     </>
   );
 }

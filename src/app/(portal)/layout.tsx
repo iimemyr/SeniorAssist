@@ -14,7 +14,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           SeniorAssist · Please check requirements with the office before you go
         </p>
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-10">{children}</main>
-        <footer className="border-t border-line pb-28 pt-6 text-center text-base text-ink-muted md:pb-6 print:hidden">
+        <footer className="portal-bottompad border-t border-line pt-6 text-center text-base text-ink-muted print:hidden">
           SeniorAssist · Please check requirements with the office responsible for each service · Student project
         </footer>
         <PortalBottomBar />

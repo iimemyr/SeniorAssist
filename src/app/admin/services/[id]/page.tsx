@@ -10,8 +10,8 @@ import { Alert, Button, Card, TextAreaField, TextField, Loading } from "@/compon
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useAdmin } from "@/components/admin/AdminProvider";
 
-type Form = { icon: string; title: string; category: string; description: string; office: string; details: string; requirements: string };
-const blank: Form = { icon: "📋", title: "", category: "", description: "", office: "", details: "", requirements: "" };
+type Form = { icon: string; title: string; category: string; description: string; office: string; eligibility: string; details: string; requirements: string };
+const blank: Form = { icon: "📋", title: "", category: "", description: "", office: "", eligibility: "", details: "", requirements: "" };
 const iconChoices = ["📋", "💰", "🏥", "💊", "🪪", "🤝", "🏠", "🚌", "🍚", "📞"];
 
 const lines = (text: string) => text.split("\n").map((line) => line.trim()).filter(Boolean);
@@ -36,7 +36,7 @@ export default function AdminServiceEditorPage() {
     if (isNew || !item || loadedFor === item.id) return;
     queueMicrotask(() => {
       setForm({ icon: item.icon, title: item.title, category: item.category, description: item.description, office: item.office,
-        details: item.details.join("\n"), requirements: item.requirements.join("\n") });
+        eligibility: (item.eligibility ?? []).join("\n"), details: item.details.join("\n"), requirements: item.requirements.join("\n") });
       setLoadedFor(item.id);
     });
   }, [isNew, service.data, loadedFor]);
@@ -45,6 +45,8 @@ export default function AdminServiceEditorPage() {
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   }
+
+  const hasEligibility = all.data.some((item) => Array.isArray(item.eligibility));
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,6 +71,8 @@ export default function AdminServiceEditorPage() {
       office: form.office.trim(),
       details: lines(form.details),
       requirements: lines(form.requirements),
+      // Only sent once the database has the column (migration 202612100003), so saving never fails before that.
+      ...(hasEligibility ? { eligibility: lines(form.eligibility) } : {}),
     };
     const result = isNew
       ? await supabase.from("services").insert(payload)
@@ -105,6 +109,7 @@ export default function AdminServiceEditorPage() {
   }
 
   const categories = [...new Set(all.data.map((item) => item.category))];
+  const previewEligibility = hasEligibility ? lines(form.eligibility) : [];
   const previewDetails = lines(form.details);
   const previewRequirements = lines(form.requirements);
 
@@ -137,6 +142,10 @@ export default function AdminServiceEditorPage() {
             hint="One plain sentence. Shown on the service card." onChange={(event) => set("description", event.target.value)} />
           <TextField label="Where seniors should ask" required maxLength={200} value={form.office} error={errors.office}
             hint="Office name, and address or phone if you have it." onChange={(event) => set("office", event.target.value)} />
+          {hasEligibility && (
+            <TextAreaField label="Who can get this" rows={3} maxLength={3000} value={form.eligibility}
+              hint="One line each, for example: Senior citizens aged 60 or older. Shown first on the service page." onChange={(event) => set("eligibility", event.target.value)} />
+          )}
           <TextAreaField label="What this service offers" rows={5} maxLength={5000} value={form.details}
             hint="One item per line." onChange={(event) => set("details", event.target.value)} />
           <TextAreaField label="What to bring" rows={5} maxLength={5000} value={form.requirements}
@@ -161,6 +170,12 @@ export default function AdminServiceEditorPage() {
               <p className="mt-1 text-ink-muted">{form.description || "Short description"}</p>
             </Card>
             <Card className="p-5">
+              {previewEligibility.length > 0 && (
+                <>
+                  <p className="font-display text-xl font-semibold">Who can get this</p>
+                  <ul className="mb-5 mt-2 space-y-1">{previewEligibility.map((line, index) => <li key={index} className="flex gap-2"><Check aria-hidden className="mt-1 size-5 shrink-0 text-primary" />{line}</li>)}</ul>
+                </>
+              )}
               <p className="font-display text-xl font-semibold">What this service offers</p>
               {previewDetails.length === 0
                 ? <p className="mt-2 text-ink-muted">Seniors will see: “The office has not listed the details yet.”</p>

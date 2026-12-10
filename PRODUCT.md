@@ -44,6 +44,7 @@ Service information and request tracking together, so a person can go from "what
 - Six services exist in the database; none has "what it offers" or "what to bring" filled in yet.
 - Two announcements exist.
 - No photographs. No office phone number, address or hours yet.
+- National benefits (RA 9994, RA 11916, RA 11982, RA 10645) and the NCSC central contact are on the Benefits page, from official texts checked 10 December 2026 (`src/lib/benefits.ts`). Local OSCA details are still unknown.
 - No testimonials or statistics. Never invent any of these.
 
 ## Product Principles
@@ -57,5 +58,5 @@ Service information and request tracking together, so a person can go from "what
 ## Accessibility & Inclusion
 
 - Older eyes and hands: text contrast of at least 7:1, targets of at least 48px, labeled navigation, no meaning by color alone.
-- Text size and high contrast sit behind one "Accessibility" icon button (user's choice).
+- Text size and high contrast are on a Settings page, linked from the header (user's choice, 10 December 2026).
 - Works with a keyboard, respects reduced motion, and fits a 360px screen at the largest text size.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { MessageSquareText, RefreshCw } from "lucide-react";
 import { useAdminRequests } from "@/lib/adminData";
 import { requestStatuses, statusLabel, type RequestStatus } from "@/lib/models";
 import { formatShortDateTime, shortReference } from "@/lib/format";
@@ -51,7 +51,7 @@ export default function AdminRequestsPage() {
 
   return (
     <>
-      <AdminPageHeader title="Requests" description="Open a request to read it and change its status."
+      <AdminPageHeader title="Requests" description="Open a request to read it, reply to the senior, and change its status."
         action={<Button variant="secondary" onClick={requests.reload} icon={<RefreshCw aria-hidden className="size-5" />}>Refresh</Button>} />
 
       <div role="group" aria-label="Show requests by status" className="mb-5 flex flex-wrap gap-2">
@@ -83,7 +83,7 @@ export default function AdminRequestsPage() {
             {requests.loading ? "Loading…" : `${visible.length} ${visible.length === 1 ? "request" : "requests"}`}
           </p>
           <TableFrame>
-            <table className="w-full min-w-[48rem] border-collapse">
+            <table className="w-full min-w-[52rem] border-collapse">
               <thead>
                 <tr>
                   <th scope="col" className={th}>Sent</th>
@@ -91,6 +91,7 @@ export default function AdminRequestsPage() {
                   <th scope="col" className={th}>Name</th>
                   <th scope="col" className={th}>Service</th>
                   <th scope="col" className={th}>Phone</th>
+                  <th scope="col" className={th}>Reply</th>
                   <th scope="col" className={th}>Status</th>
                 </tr>
               </thead>
@@ -106,12 +107,17 @@ export default function AdminRequestsPage() {
                       <td className={td}>{item.full_name}</td>
                       <td className={td}>{item.service_type}</td>
                       <td className={`${td} whitespace-nowrap`}>{item.contact_number || <span className="text-ink-muted">—</span>}</td>
+                      <td className={`${td} whitespace-nowrap`}>
+                        {item.staff_reply?.trim()
+                          ? <span className="inline-flex items-center gap-1.5 font-semibold text-primary"><MessageSquareText aria-hidden className="size-4" />Replied</span>
+                          : <span className="text-ink-muted">—</span>}
+                      </td>
                       <td className={td}><StatusBadge status={item.status} className="whitespace-nowrap text-sm" /></td>
                     </tr>
                   );
                 })}
                 {!requests.loading && visible.length === 0 && (
-                  <tr><td colSpan={6} className={`${td} py-8 text-center text-lg text-ink-muted`}>No requests match.</td></tr>
+                  <tr><td colSpan={7} className={`${td} py-8 text-center text-lg text-ink-muted`}>No requests match.</td></tr>
                 )}
               </tbody>
             </table>

@@ -1,5 +1,5 @@
 import { Check, CircleCheck, CircleX, Clock, Search } from "lucide-react";
-import { statusLabel, type RequestStatus } from "@/lib/models";
+import { seniorStatusLabel, statusLabel, type RequestStatus } from "@/lib/models";
 
 const styles: Record<RequestStatus, { cls: string; Icon: typeof Clock }> = {
   pending: { cls: "bg-status-pending-bg text-status-pending", Icon: Clock },
@@ -10,13 +10,13 @@ const styles: Record<RequestStatus, { cls: string; Icon: typeof Clock }> = {
 };
 
 /** Request status as icon + word + color, so it never relies on color alone. */
-export function StatusBadge({ status, className = "" }: { status: RequestStatus; className?: string }) {
+export function StatusBadge({ status, className = "", forSenior = false }: { status: RequestStatus; className?: string; /** Senior pages say "Sent" for a new request; staff see "Pending". */ forSenior?: boolean }) {
   const style = styles[status] ?? styles.pending;
   const { Icon } = style;
   return (
     <span className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-base font-semibold ${style.cls} ${className}`}>
       <Icon aria-hidden className="size-5" />
-      {statusLabel[status] ?? status}
+      {(forSenior ? seniorStatusLabel : statusLabel)[status] ?? status}
     </span>
   );
 }

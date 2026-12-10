@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { BookOpenText, ClipboardList, LayoutDashboard, LogOut, Megaphone, Users, type LucideIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { BookOpenText, ClipboardList, LayoutDashboard, LogOut, Megaphone, Settings, Users, type LucideIcon } from "lucide-react";
 import { useSession } from "@/lib/useSession";
 import { useAdmin } from "@/components/admin/AdminProvider";
-import { DisplayMenu } from "@/components/ui";
 
 type Item = { href: string; label: string; icon: LucideIcon; exact?: boolean; showPending?: boolean };
 
@@ -15,19 +14,18 @@ const items: Item[] = [
   { href: "/admin/services", label: "Services", icon: BookOpenText },
   { href: "/admin/announcements", label: "News", icon: Megaphone },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 /** Admin frame: navy sidebar on wide screens, a navy top bar with wrapping buttons on small ones. */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { user, signOut } = useSession();
   const { pendingCount } = useAdmin();
   const name = user?.user_metadata?.full_name || user?.email;
 
   async function logOut() {
     await signOut();
-    router.push("/login");
   }
 
   const nav = (
@@ -68,14 +66,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className="inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
               <LogOut aria-hidden className="size-5" />Log out
             </button>
-            <DisplayMenu onDark textSize={false} />
           </div>
         </div>
         <nav aria-label="Admin" className="border-t border-white/20 px-3 py-3 lg:flex-1 lg:border-t-0 lg:px-3">{nav}</nav>
         <div className="hidden border-t border-white/20 p-4 lg:block">
           <p className="truncate text-sm text-white/90">Signed in as</p>
           <p className="truncate font-semibold">{name}</p>
-          <div className="mt-3"><DisplayMenu onDark textSize={false} openUpward /></div>
           <button type="button" onClick={() => void logOut()}
             className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-white/70 px-4 font-semibold hover:bg-chrome-strong">
             <LogOut aria-hidden className="size-5" />Log out

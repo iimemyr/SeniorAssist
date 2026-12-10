@@ -1,29 +1,46 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Contrast } from "lucide-react";
+import { Check, Contrast, Palette } from "lucide-react";
 import { applyHighContrast, readHighContrast } from "@/lib/textSize";
 
-/** "High contrast: On / Off" — black text on pure white with strong borders. Remembered on this device. */
-export function ContrastToggle() {
-  const [on, setOn] = useState(false);
+const options = [
+  { high: false, label: "Normal colors", Icon: Palette },
+  { high: true, label: "High contrast", Icon: Contrast },
+];
+
+/**
+ * Two big choices, "Normal colors" and "High contrast", built like the text size buttons,
+ * so the current one is plain to see (filled, with a tick) instead of an On/Off switch.
+ * Remembered on this device.
+ */
+export function ContrastToggle({ onChange }: { onChange?: (high: boolean) => void } = {}) {
+  const [high, setHigh] = useState(false);
 
   useEffect(() => {
-    // The <head> script already applied the saved setting; reflect it in the button.
-    queueMicrotask(() => setOn(readHighContrast()));
+    // The <head> script already applied the saved setting; reflect it in the buttons.
+    queueMicrotask(() => setHigh(readHighContrast()));
   }, []);
 
-  function toggle() {
-    applyHighContrast(!on);
-    setOn(!on);
+  function choose(next: boolean) {
+    applyHighContrast(next);
+    setHigh(next);
+    onChange?.(next);
   }
 
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label="High contrast" onClick={toggle}
-      className={`flex min-h-14 w-full items-center gap-3 rounded-xl border-2 px-4 text-lg font-semibold text-ink ${on ? "border-primary bg-primary-tint" : "border-line-strong bg-surface hover:bg-primary-tint"}`}>
-      <Contrast aria-hidden className="size-6" />
-      <span className="flex-1 text-left">High contrast</span>
-      <span aria-hidden className={`rounded-md px-2 text-base font-bold ${on ? "bg-primary text-white" : "bg-surface-tint text-ink"}`}>{on ? "On" : "Off"}</span>
-    </button>
+    <div role="group" aria-label="Colors" className="grid grid-cols-2 gap-2">
+      {options.map(({ high: value, label, Icon }) => {
+        const active = high === value;
+        return (
+          <button key={label} type="button" aria-pressed={active} onClick={() => choose(value)}
+            className={`relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border-2 px-2 py-2 text-center text-base font-semibold leading-tight ${active ? "border-primary bg-primary text-white" : "border-line-strong bg-surface text-ink hover:bg-primary-tint"}`}>
+            {active && <Check aria-hidden className="absolute right-1.5 top-1.5 size-4" />}
+            <Icon aria-hidden className="size-6" />
+            {label}
+          </button>
+        );
+      })}
+    </div>
   );
 }

@@ -11,7 +11,7 @@ export function PageHeader({ title, description, action, descriptionFromTablet =
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
       <div className="max-w-prose">
-        <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">{title}</h1>
+        <h1 className="font-display text-3xl font-semibold text-ink lg:text-4xl">{title}</h1>
         {description && <p className={`mt-3 text-lg text-ink-muted ${descriptionFromTablet ? "hidden sm:block" : ""}`}>{description}</p>}
       </div>
       {action}

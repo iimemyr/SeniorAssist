@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { formatLongDate } from "@/lib/format";
 import type { Announcement } from "@/lib/models";
 import { Loading } from "@/components/ui";
+import { NoticeText } from "@/components/portal/NoticeText";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; items: Announcement[] };
 
@@ -37,15 +38,15 @@ export function LatestAnnouncements() {
   }
 
   return (
-    <ul className="grid gap-5 md:grid-cols-3">
+    <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
       {state.items.map((item) => (
         <li key={item.id} className="flex flex-col rounded-3xl bg-surface p-7 shadow-sm ring-1 ring-line">
           <span aria-hidden className="flex size-12 items-center justify-center rounded-full bg-accent-tint text-accent-strong">
             <Megaphone className="size-6" />
           </span>
           <time dateTime={item.created_at} className="mt-4 text-base text-ink-muted">{formatLongDate(item.created_at)}</time>
-          <h3 className="mt-1 font-display text-2xl font-semibold text-ink">{item.title}</h3>
-          <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-lg text-ink">{item.body}</p>
+          <h3 className="mt-1 break-words font-display text-2xl font-semibold text-ink">{item.title}</h3>
+          <NoticeText text={item.body} className="mt-2 line-clamp-4 text-lg text-ink" />
         </li>
       ))}
     </ul>

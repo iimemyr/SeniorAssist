@@ -107,19 +107,68 @@ h3 {
   line-height: 1.25;
 }
 
+/* Edge draws its own eye in password boxes; SeniorAssist's own eye button is the only one. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--sa-primary);
   outline-offset: 3px;
   border-radius: 6px;
 }
 
-/* On dark chrome (nav bars), focus uses marigold so it stays visible. */
+/*
+ * Senior site navigation: the full menu sits in the header only when it fits; otherwise the bottom bar shows.
+ * Bigger text needs a wider screen before the menu fits, so the switch point moves with the text size
+ * (media queries count rem as 16px whatever the text size, hence one rule per size).
+ */
+.portal-topnav {
+  display: none;
+}
+.portal-bottompad {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+.portal-bottompad-page {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 80rem) {
+  html:not([data-text-size]) .portal-topnav { display: flex; }
+  html:not([data-text-size]) .portal-bottombar { display: none; }
+  html:not([data-text-size]) .portal-bottompad { padding-bottom: 1.5rem; }
+  html:not([data-text-size]) .portal-bottompad-page { padding-bottom: 0; }
+}
+@media (min-width: 90rem) {
+  html[data-text-size="large"] .portal-topnav { display: flex; }
+  html[data-text-size="large"] .portal-bottombar { display: none; }
+  html[data-text-size="large"] .portal-bottompad { padding-bottom: 1.5rem; }
+  html[data-text-size="large"] .portal-bottompad-page { padding-bottom: 0; }
+}
+@media (min-width: 96rem) {
+  html[data-text-size="larger"] .portal-topnav { display: flex; }
+  html[data-text-size="larger"] .portal-bottombar { display: none; }
+  html[data-text-size="larger"] .portal-bottompad { padding-bottom: 1.5rem; }
+  html[data-text-size="larger"] .portal-bottompad-page { padding-bottom: 0; }
+}
+@media print {
+  .portal-bottompad,
+  .portal-bottompad-page {
+    padding-bottom: 0;
+  }
+}
+
+/*
+ * Inside pine areas (panels, bars, the dashboard's next-step box) focus uses marigold so it stays visible.
+ * Only things INSIDE pine get it: a pine button sitting on white keeps the pine ring, which shows on white.
+ */
 .bg-chrome :focus-visible,
-.bg-primary:focus-visible {
+.bg-primary :focus-visible {
   outline-color: var(--sa-accent);
 }
-/* ...except inside a white panel that opens from a bar (the Accessibility menu). */
-.bg-chrome .bg-surface :focus-visible {
+/* ...except inside a white box placed on pine. */
+.bg-chrome .bg-surface :focus-visible,
+.bg-primary .bg-surface :focus-visible {
   outline-color: var(--sa-primary);
 }
 
@@ -158,6 +207,38 @@ html[data-contrast="high"] :focus-visible {
 }
 .page-in {
   animation: page-in 180ms ease-out;
+}
+
+/*
+ * Log in welcome panel: the marigold sun rises behind the logo while the rings settle, once.
+ * Every shape is visible at rest; only the arrival moves. Reduced motion skips straight to the end.
+ */
+@keyframes auth-sunrise {
+  from {
+    translate: 0 18%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes auth-settle {
+  from {
+    opacity: 0.35;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.auth-sun {
+  animation: auth-sunrise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.auth-ring {
+  animation: auth-settle 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.auth-mark {
+  animation: auth-settle 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
 }
 
 /* Printing a service page or a request: plain black on white, no menus, cards kept whole. */

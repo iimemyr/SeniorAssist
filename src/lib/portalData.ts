@@ -4,16 +4,31 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Announcement, AssistanceRequest, Service } from "@/lib/models";
 
-export const serviceColumns = "id,icon,title,category,description,details,requirements,office";
-export const requestColumns = "id,user_id,full_name,contact_number,service_type,message,status,created_at";
+/**
+ * All columns ("*"), so fields added by newer migrations ("eligibility" on services,
+ * "staff_reply" / "replied_at" on assistance_requests) are read where they exist,
+ * and pages keep working on databases where those migrations have not been run yet.
+ */
+export const serviceColumns = "*";
+export const requestColumns = "*";
 
-export type Loadable<T> = { data: T; loading: boolean; error: boolean; reload: () => void };
+export type Loadable<T> = {
+  data: T;
+  loading: boolean;
+  error: boolean;
+  reload: () => void;
+  /** True while "Check for updates" runs: the old data stays on screen instead of a loading placeholder. */
+  refreshing: boolean;
+  /** When the data was last fetched successfully (ms since 1970), for "Last checked 2:14 PM". */
+  checkedAt: number | null;
+};
 
 /** Runs `fetcher` after the first render, again whenever `key` changes, and on reload(). */
 export function useLoad<T>(initial: T, fetcher: () => Promise<{ data: T; error: boolean }>, key: string): Loadable<T> {
-  const [state, setState] = useState({ data: initial, loading: true, error: false });
+  const [state, setState] = useState({ data: initial, loading: true, error: false, refreshing: false, checkedAt: null as number | null });
   const [attempt, setAttempt] = useState(0);
   const fetcherRef = useRef(fetcher);
+  const loadedKey = useRef<string | null>(null);
 
   useEffect(() => {
     fetcherRef.current = fetcher;
@@ -21,10 +36,20 @@ export function useLoad<T>(initial: T, fetcher: () => Promise<{ data: T; error: 
 
   useEffect(() => {
     let active = true;
+    // Same data asked for again: keep showing it while checking. New data: show the loading state.
+    const isRefresh = loadedKey.current === key;
     queueMicrotask(async () => {
-      setState((previous) => ({ ...previous, loading: true }));
+      setState((previous) => (isRefresh ? { ...previous, refreshing: true } : { ...previous, loading: true }));
       const result = await fetcherRef.current();
-      if (active) setState({ data: result.data, loading: false, error: result.error });
+      if (!active) return;
+      loadedKey.current = key;
+      setState((previous) => ({
+        data: result.error && isRefresh ? previous.data : result.data,
+        loading: false,
+        refreshing: false,
+        error: result.error,
+        checkedAt: result.error ? previous.checkedAt : Date.now(),
+      }));
     });
     return () => {
       active = false;
@@ -77,6 +102,8 @@ export function useMyRequest(id: string, userId: string | undefined) {
   return useLoad<AssistanceRequest | null>(null, async () => {
     if (!userId) return { data: null, error: false };
     const { data, error } = await supabase.from("assistance_requests").select(requestColumns).eq("id", id).maybeSingle();
+    // A mistyped or old link is "not found", not a connection problem (22P02: not a valid id).
+    if (error?.code === "22P02") return { data: null, error: false };
     return { data: (data ?? null) as AssistanceRequest | null, error: Boolean(error) };
   }, `request:${id}:${userId ?? "none"}`);
 }

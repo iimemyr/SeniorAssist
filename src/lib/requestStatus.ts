@@ -8,10 +8,13 @@ export type TrackerStep = { label: string; state: "done" | "current" | "todo" | 
  */
 export function trackerSteps(status: RequestStatus): TrackerStep[] {
   if (status === "declined") {
+    // Same four places as every other request, so it reads "Step 3 of 4", not "of 3".
     return [
       { label: "Sent", state: "done" },
       { label: "In review", state: "done" },
       { label: "Declined", state: "declined" },
+      // The request is over: shown as a finished step, never as a grey "not yet" that suggests it may still happen.
+      { label: "Closed", state: "done" },
     ];
   }
   const order: RequestStatus[] = ["pending", "in_review", "approved", "completed"];

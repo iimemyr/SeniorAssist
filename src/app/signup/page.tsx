@@ -9,7 +9,7 @@ import { destinationFor, peekReturnPath } from "@/lib/returnPath";
 import { useRedirectIfSignedIn } from "@/lib/useRedirectIfSignedIn";
 import { emailProblem, friendlyAuthError, newPasswordProblem } from "@/lib/authErrors";
 import { AuthCard } from "@/components/AuthCard";
-import { Alert, Button, LinkButton, PasswordField, TextField } from "@/components/ui";
+import { Alert, Button, ErrorSummary, LinkButton, PasswordField, TextField } from "@/components/ui";
 
 type Errors = { fullName?: string; email?: string; password?: string };
 
@@ -26,6 +26,7 @@ export default function SignupPage() {
   const [resent, setResent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [backToRequest, setBackToRequest] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     queueMicrotask(() => setBackToRequest(Boolean(peekReturnPath()?.startsWith("/requests/new"))));
@@ -42,7 +43,10 @@ export default function SignupPage() {
     if (passwordError) found.password = passwordError;
     setErrors(found);
     setMessage("");
-    if (found.fullName || found.email || found.password) return;
+    if (found.fullName || found.email || found.password) {
+      setAttempt((count) => count + 1);
+      return;
+    }
 
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
@@ -108,16 +112,21 @@ export default function SignupPage() {
         <Link href="/login" className="inline-flex min-h-12 items-center font-semibold text-primary underline underline-offset-4">Log in</Link></>}
     >
       <form onSubmit={handleSignup} noValidate className="space-y-6">
+        <ErrorSummary attempt={attempt} problems={[
+          { fieldId: "signup-name", label: "Full name", message: errors.fullName ?? "" },
+          { fieldId: "signup-email", label: "Email address", message: errors.email ?? "" },
+          { fieldId: "signup-password", label: "Password", message: errors.password ?? "" },
+        ]} />
         {message && <Alert tone="error">{message}</Alert>}
-        <TextField label="Full name" required autoComplete="name" value={fullName} error={errors.fullName}
+        <TextField id="signup-name" label="Full name" required autoComplete="name" value={fullName} error={errors.fullName}
           onChange={(event) => { setFullName(event.target.value); setErrors((current) => ({ ...current, fullName: undefined })); }} />
-        <TextField label="Email address" type="email" inputMode="email" required autoComplete="email" value={email} error={errors.email}
+        <TextField id="signup-email" label="Email address" type="email" inputMode="email" required autoComplete="email" value={email} error={errors.email}
           onChange={(event) => { setEmail(event.target.value); setErrors((current) => ({ ...current, email: undefined })); }}
           placeholder="name@example.com" />
         {errors.email?.startsWith("There is already an account") && (
           <p className="-mt-3 text-lg"><Link href="/login" className="font-semibold text-primary underline underline-offset-4">Log in to that account</Link></p>
         )}
-        <PasswordField label="Password" hint="At least 6 letters or numbers. Write it down somewhere safe." required minLength={6}
+        <PasswordField id="signup-password" label="Password" hint="At least 6 letters or numbers. Write it down somewhere safe." required minLength={6}
           autoComplete="new-password" value={password} error={errors.password}
           onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined })); }} />
         <Button type="submit" size="lg" disabled={loading} className="w-full" icon={<UserPlus aria-hidden className="size-6" />}>

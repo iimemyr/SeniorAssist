@@ -10,7 +10,7 @@ export function Loading({ label, count = 1, height = "h-44", layout = "list" }: 
 }) {
   const container =
     layout === "grid" ? "grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-5" :
-    layout === "row" ? "grid gap-5 md:grid-cols-3" :
+    layout === "row" ? "grid gap-5 md:grid-cols-2 lg:grid-cols-3" :
     "space-y-4";
   return (
     <div role="status" aria-live="polite">

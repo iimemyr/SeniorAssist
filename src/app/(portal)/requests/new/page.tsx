@@ -3,21 +3,23 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Pencil, RotateCcw, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Pencil, RotateCcw, Send, Square, SquareCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
 import { useServices } from "@/lib/portalData";
 import { portalLinks } from "@/lib/site";
+import { readChecklist } from "@/lib/checklist";
 import { Alert, Button, LinkButton, PageHeader, TextAreaField, TextField } from "@/components/ui";
 import { LoginPrompt } from "@/components/portal/LoginPrompt";
 
 const steps = [
-  { short: "Service", title: "Which service do you need?", help: "Choose one. If you are not sure, choose the last option." },
+  { short: "Service", title: "Which service do you need?", help: "Choose one. If you are not sure, choose the last option. No document uploads are needed here." },
   { short: "About you", title: "About you", help: "So the office knows who you are and how to reach you." },
-  { short: "More details", title: "Anything else?", help: "This is optional. You can skip it." },
+  { short: "More details", title: "Anything else?", help: "Tell the office your question or situation. This is optional." },
   { short: "Check and send", title: "Check and send", help: "Please check your answers. Press “Change” to fix anything." },
 ];
 const NOT_SURE = "Not sure – please help me choose";
+const NOT_SURE_LINK = "not-sure";
 
 type Draft = { serviceName: string; name: string; contact: string; message: string };
 type Errors = Partial<Record<"service" | "name" | "contact", string>>;
@@ -46,6 +48,7 @@ export default function NewRequestPage() {
   const [draft, setDraft] = useState<Draft>({ serviceName: "", name: "", contact: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [ready, setReady] = useState(false);
+  const [fromAskOffice, setFromAskOffice] = useState(false);
   const [restored, setRestored] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -61,7 +64,9 @@ export default function NewRequestPage() {
     } catch {
       saved = {};
     }
-    const fromLink = services.data.find((item) => item.id === new URLSearchParams(window.location.search).get("service"));
+    const linked = new URLSearchParams(window.location.search).get("service");
+    // "?service=not-sure" (from Help): the person does not know which service yet.
+    const fromLink = linked === NOT_SURE_LINK ? { title: NOT_SURE } : services.data.find((item) => item.id === linked);
     queueMicrotask(() => {
       setDraft({
         serviceName: fromLink?.title || saved.serviceName || "",
@@ -70,7 +75,10 @@ export default function NewRequestPage() {
         message: saved.message || "",
       });
       setRestored(Boolean(saved.contact || saved.message || (saved.serviceName && !fromLink)));
-      setStep(stepFromUrl());
+      // A question that fits no service starts at "About you": the service is already "Not sure".
+      const askingOffice = linked === NOT_SURE_LINK;
+      setFromAskOffice(askingOffice);
+      setStep(askingOffice && !new URLSearchParams(window.location.search).get("step") ? 2 : stepFromUrl());
       setReady(true);
     });
   }, [ready, user, services.loading, services.data]);
@@ -174,13 +182,15 @@ export default function NewRequestPage() {
   }
 
   const current = steps[shown - 1];
+  const chosen = services.data.find((item) => item.title === draft.serviceName);
+  const chosenTicked = chosen && shown === steps.length ? readChecklist(chosen.id) : [];
   const options = [...services.data.map((item) => ({ value: item.title, icon: item.icon, description: item.description })),
     { value: NOT_SURE, icon: "💬", description: "The office will help you find the right service." }];
 
   return (
     <>
-      <Link href={portalLinks.requests} className="mb-6 inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-lg font-semibold text-primary underline underline-offset-4">
-        <ArrowLeft aria-hidden className="size-5" />Back to my requests
+      <Link href={fromAskOffice ? portalLinks.dashboard : portalLinks.requests} className="mb-6 inline-flex min-h-12 items-center gap-2 rounded-xl px-2 text-lg font-semibold text-primary underline underline-offset-4">
+        <ArrowLeft aria-hidden className="size-5" />{fromAskOffice ? "Back to Home" : "Back to my requests"}
       </Link>
       <PageHeader title="Ask for help" />
 
@@ -243,13 +253,13 @@ export default function NewRequestPage() {
             <div className="space-y-6">
               <TextField label="Your full name" required maxLength={100} autoComplete="name" value={draft.name}
                 error={errors.name} onChange={(event) => update("name", event.target.value)} />
-              <TextField label="Phone number" optional hint="So the office can call you back. For example 0917 123 4567."
+              <TextField label="Phone number" optional hint="Recommended so the office can call you back (or they can reply in My requests). Example: 0917 123 4567."
                 type="tel" inputMode="tel" autoComplete="tel" maxLength={20} value={draft.contact}
                 error={errors.contact} onChange={(event) => update("contact", event.target.value)} />
             </div>
           ) : shown === 3 ? (
             <TextAreaField label="Tell the office more" optional rows={6} maxLength={1000}
-              hint="For example: what you need, and the best time to reach you."
+              hint="For example: if this is for a new Senior Citizen ID or replacement, what help you need, and the best time to call you."
               value={draft.message} onChange={(event) => update("message", event.target.value)} />
           ) : (
             <>
@@ -270,6 +280,27 @@ export default function NewRequestPage() {
                   </div>
                 ))}
               </dl>
+              {chosen && chosen.requirements.length > 0 && (
+                // The ticks from the service page's "What to bring" list, so nothing has to be remembered.
+                <section aria-labelledby="bring-review" className="mt-5 rounded-2xl bg-surface-tint p-5">
+                  <h3 id="bring-review" className="text-xl font-semibold">What to bring for this service</h3>
+                  <p className="mt-1 text-lg text-ink-muted">
+                    {chosenTicked.length} of {chosen.requirements.length} ready on your list.{" "}
+                    <Link href={portalLinks.service(chosen.id)} className="font-semibold text-primary underline underline-offset-4">Open the list</Link>
+                  </p>
+                  <ul className="mt-3 space-y-2">
+                    {chosen.requirements.map((item) => {
+                      const done = chosenTicked.includes(item);
+                      return (
+                        <li key={item} className="flex gap-3 text-lg">
+                          {done ? <SquareCheck aria-hidden className="mt-0.5 size-6 shrink-0 text-primary" /> : <Square aria-hidden className="mt-0.5 size-6 shrink-0 text-ink-muted" />}
+                          <span>{item}<span className="sr-only">{done ? " (ready)" : " (not ready yet)"}</span></span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              )}
               <p className="mt-5 text-base text-ink-muted">Please use test information until the office has approved this system for real requests.</p>
               {submitError && <Alert tone="error" className="mt-5">{submitError}</Alert>}
             </>

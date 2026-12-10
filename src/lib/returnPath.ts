@@ -11,7 +11,8 @@ function isSafePath(path: unknown): path is string {
 }
 
 export function rememberReturnPath(path: string) {
-  if (!isSafePath(path)) return;
+  // The public landing page is not a useful "resume here" destination after login.
+  if (!isSafePath(path) || path.split(/[?#]/, 1)[0] === "/") return;
   try {
     localStorage.setItem(returnPathKey, JSON.stringify({ path, at: Date.now() }));
   } catch {
@@ -39,5 +40,11 @@ export function clearReturnPath() {
 
 /** Where to go after logging in. Administrators always go to the admin area. */
 export function destinationFor(role: "user" | "admin") {
-  return role === "admin" ? "/admin" : (peekReturnPath() ?? "/dashboard");
+  if (role === "admin") return "/admin";
+
+  const returnPath = peekReturnPath();
+  // Logging in from the public landing page should start the user area, not send
+  // the person straight back to the same landing page.
+  const isLandingPage = returnPath?.split(/[?#]/, 1)[0] === "/";
+  return returnPath && !isLandingPage ? returnPath : "/dashboard";
 }

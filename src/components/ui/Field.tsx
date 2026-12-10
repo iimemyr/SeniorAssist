@@ -33,9 +33,10 @@ function describedBy(id: string, hint: unknown, error: unknown) {
   return [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined;
 }
 
-/** Text input with its label above it, an optional hint, and an error in words. 56px tall. */
-export function TextField({ label, hint, error, optional, wide, className = "", ...props }: FieldShell & ComponentProps<"input">) {
-  const id = useId();
+/** Text input with its label above it, an optional hint, and an error in words. 56px tall. Pass `id` to link to it (e.g. from an error summary). */
+export function TextField({ label, hint, error, optional, wide, className = "", id: givenId, ...props }: FieldShell & ComponentProps<"input">) {
+  const autoId = useId();
+  const id = givenId ?? autoId;
   return (
     <Shell id={id} label={label} hint={hint} error={error} optional={optional} wide={wide}>
       <input id={id} aria-invalid={error ? true : undefined} aria-describedby={describedBy(id, hint, error)}
@@ -45,26 +46,35 @@ export function TextField({ label, hint, error, optional, wide, className = "", 
 }
 
 /**
- * Password input with a "Show" button, so people can check what they typed,
- * and a warning when Caps Lock is on (a common reason a correct password is refused).
+ * Password input with an eye button inside its right edge, so people can check what they typed.
+ * The eye appears with the first letter typed (or filled in by the browser) and then stays, so it never
+ * jumps away under a finger; its space is kept from the start so the box does not change size.
+ * Also warns when Caps Lock is on (a common reason a correct password is refused).
  */
-export function PasswordField({ label, hint, error, optional, wide, className = "", onKeyUp, onBlur, ...props }: FieldShell & Omit<ComponentProps<"input">, "type">) {
-  const id = useId();
+export function PasswordField({ label, hint, error, optional, wide, className = "", id: givenId, onKeyUp, onBlur, onChange, ...props }: FieldShell & Omit<ComponentProps<"input">, "type">) {
+  const autoId = useId();
+  const id = givenId ?? autoId;
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
+  const [typed, setTyped] = useState(false);
+  const hasText = typed || (typeof props.value === "string" && props.value.length > 0);
   return (
     <Shell id={id} label={label} hint={hint} error={error} optional={optional} wide={wide}>
-      <div className="mt-2 flex gap-2">
+      <div className="relative mt-2">
         <input id={id} type={visible ? "text" : "password"} aria-invalid={error ? true : undefined}
           aria-describedby={[describedBy(id, hint, error), capsLock ? `${id}-caps` : ""].filter(Boolean).join(" ") || undefined}
+          onChange={(event) => { if (event.target.value) setTyped(true); onChange?.(event); }}
           onKeyUp={(event) => { setCapsLock(event.getModifierState("CapsLock")); onKeyUp?.(event); }}
           onBlur={(event) => { setCapsLock(false); onBlur?.(event); }}
-          className={`${controlClass} min-h-14 flex-1 ${className}`} {...props} />
-        <button type="button" onClick={() => setVisible(!visible)} aria-pressed={visible} aria-controls={id}
-          className="inline-flex min-h-14 shrink-0 items-center gap-2 rounded-xl border-2 border-line-strong bg-surface px-4 text-base font-semibold text-primary hover:bg-primary-tint">
-          {visible ? <EyeOff aria-hidden className="size-5" /> : <Eye aria-hidden className="size-5" />}
-          {visible ? "Hide" : "Show"}<span className="sr-only"> password</span>
-        </button>
+          className={`${controlClass} min-h-14 pr-16 ${className}`} {...props} />
+        {hasText && (
+          // One way of saying the state: a fixed name ("Show password") and pressed / not pressed.
+          <button type="button" onClick={() => setVisible(!visible)} aria-pressed={visible} aria-controls={id} aria-label="Show password"
+            title={visible ? "Hide password" : "Show password"}
+            className="absolute right-1.5 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-lg text-primary hover:bg-primary-tint">
+            {visible ? <EyeOff aria-hidden className="size-6" /> : <Eye aria-hidden className="size-6" />}
+          </button>
+        )}
       </div>
       {capsLock && (
         <p id={`${id}-caps`} role="status" className="mt-2 inline-flex items-center gap-2 rounded-lg bg-status-pending-bg px-3 py-1.5 text-base font-semibold text-status-pending">

@@ -19,8 +19,12 @@ export const portalLinks = {
   saved: "/saved",
   announcements: "/announcements",
   help: "/help",
+  benefits: "/benefits",
+  settings: "/settings",
   requests: "/requests",
   newRequest: (serviceId?: string) => (serviceId ? `/requests/new?service=${encodeURIComponent(serviceId)}` : "/requests/new"),
+  /** A request that starts with "Not sure – please help me choose" picked, for questions that fit no service. */
+  askOffice: "/requests/new?service=not-sure",
   service: (id: string) => `/services/${encodeURIComponent(id)}`,
   category: (name: string) => `/services?category=${encodeURIComponent(name)}`,
 };

@@ -39,3 +39,24 @@ export function applyTextSize(size: TextSize) {
     // Storage can be unavailable (private mode); the size still applies for this visit.
   }
 }
+
+const settingsReturnKey = "seniorassist-settings-return";
+
+/** Remembers the page someone was on when they opened Settings, so "Done" can take them back. */
+export function rememberSettingsReturn(path: string) {
+  try {
+    sessionStorage.setItem(settingsReturnKey, path);
+  } catch {
+    // Without storage, "Done" goes to the front page instead.
+  }
+}
+
+/** The page to go back to from Settings: only a path on this site, never another website. */
+export function settingsReturnPath() {
+  try {
+    const path = sessionStorage.getItem(settingsReturnKey) || "";
+    return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/settings") ? path : "/";
+  } catch {
+    return "/";
+  }
+}

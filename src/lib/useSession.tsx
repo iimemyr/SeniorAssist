@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { clearReturnPath } from "@/lib/returnPath";
 import type { Role } from "@/lib/models";
 
 export type Session = {
@@ -29,6 +31,7 @@ const SessionContext = createContext<Session | null>(null);
  * still decides what data each account can read or change.
  */
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,8 +64,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     user,
     role,
     loading,
+    // Logging out always ends on the front page, from any page, for seniors and staff alike,
+    // and forgets any "come back to this page after login" trip.
     signOut: async () => {
+      clearReturnPath();
       await supabase.auth.signOut();
+      router.replace("/");
+      router.refresh();
     },
   };
 
