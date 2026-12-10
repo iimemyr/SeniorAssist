@@ -47,7 +47,10 @@ export type AssistanceRequest = {
   user_id: string | null;
   full_name: string;
   contact_number: string | null;
+  /** The service's name as the senior saw it when sending; kept even if the service is renamed or removed. */
   service_type: string;
+  /** The service this request is for (foreign key to services). Empty for "Not sure" requests, and until migration 202612100006 is run. */
+  service_id?: string | null;
   message: string | null;
   status: RequestStatus;
   created_at: string;

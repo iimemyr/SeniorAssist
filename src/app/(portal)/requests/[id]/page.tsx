@@ -126,6 +126,11 @@ export default function RequestDetailPage() {
           <h2 className="font-display text-2xl font-semibold">What you sent</h2>
           <dl className="mt-4 space-y-4 text-lg">
             <div><dt className="text-base font-semibold text-ink-muted">Sent on</dt><dd>{formatLongDateTime(item.created_at)}</dd></div>
+            <div><dt className="text-base font-semibold text-ink-muted">Service</dt><dd className="break-words">
+              {item.service_id
+                ? <Link href={portalLinks.service(item.service_id)} className="font-semibold text-primary underline underline-offset-4">{item.service_type}</Link>
+                : item.service_type}
+            </dd></div>
             <div><dt className="text-base font-semibold text-ink-muted">Name</dt><dd>{item.full_name}</dd></div>
             <div><dt className="text-base font-semibold text-ink-muted">Phone number</dt><dd>{item.contact_number || "Not given"}</dd></div>
             <div><dt className="text-base font-semibold text-ink-muted">More details</dt><dd className="whitespace-pre-wrap break-words">{item.message || "Nothing added"}</dd></div>

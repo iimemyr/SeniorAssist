@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Pencil, RotateCcw, Send, Square, SquareCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/lib/useSession";
-import { useServices } from "@/lib/portalData";
+import { isMissingColumn, useServices } from "@/lib/portalData";
 import { portalLinks } from "@/lib/site";
 import { readChecklist } from "@/lib/checklist";
 import { Alert, Button, LinkButton, PageHeader, TextAreaField, TextField } from "@/components/ui";
@@ -154,14 +154,21 @@ export default function NewRequestPage() {
     if (!user || submitting) return;
     setSubmitting(true);
     setSubmitError("");
-    const { data, error } = await supabase.from("assistance_requests").insert({
+    const row = {
       user_id: user.id,
       full_name: draft.name.trim(),
       contact_number: draft.contact.trim() || null,
       service_type: draft.serviceName,
       message: draft.message.trim() || null,
       status: "pending",
-    }).select("id").single();
+    };
+    // service_id links the request to the services table; it is empty for "Not sure".
+    const serviceId = services.data.find((item) => item.title === draft.serviceName)?.id ?? null;
+    let { data, error } = await supabase.from("assistance_requests").insert({ ...row, service_id: serviceId }).select("id").single();
+    if (error && isMissingColumn(error, "service_id")) {
+      // Migration 202612100006 has not been run yet: send the request without the link.
+      ({ data, error } = await supabase.from("assistance_requests").insert(row).select("id").single());
+    }
     setSubmitting(false);
     if (error || !data) {
       setSubmitError("Your request was not sent. Please check your internet connection and press “Send request” again. Your answers are still here.");

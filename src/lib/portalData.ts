@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { useSession } from "@/lib/useSession";
 import type { Announcement, AssistanceRequest, Service } from "@/lib/models";
 
 /**
@@ -108,33 +109,108 @@ export function useMyRequest(id: string, userId: string | undefined) {
   }, `request:${id}:${userId ?? "none"}`);
 }
 
+/** True when Supabase refused a write or read because a column added by a later migration is not there yet. */
+export function isMissingColumn(error: { code?: string; message?: string }, column: string) {
+  return error.code === "42703" || error.code === "PGRST204" || Boolean(error.message?.includes(column));
+}
+
+/** True when a table added by a later migration is not there yet. */
+function isMissingTable(error: { code?: string }) {
+  return error.code === "42P01" || error.code === "PGRST205";
+}
+
 const savedKey = "seniorassist-bookmarks";
 
-/** Services the person saved on this device (kept in localStorage). */
+function readDeviceSaved(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(savedKey) || "[]");
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeDeviceSaved(ids: string[]) {
+  try {
+    if (ids.length) localStorage.setItem(savedKey, JSON.stringify(ids));
+    else localStorage.removeItem(savedKey);
+  } catch {
+    // Storage can be unavailable; the change still holds for this visit.
+  }
+}
+
+/**
+ * Services the person saved.
+ * Logged in: kept in the saved_services table, so they follow the account to any device.
+ * Services saved on this device before logging in are moved into the account the first time.
+ * Logged out, or before migration 202612100006 is run: kept on this device (localStorage).
+ */
 export function useSavedServices() {
+  const { user, loading } = useSession();
+  const userId = user?.id;
   const [saved, setSaved] = useState<string[]>([]);
+  const [inAccount, setInAccount] = useState(false);
 
   useEffect(() => {
-    queueMicrotask(() => {
-      try {
-        setSaved(JSON.parse(localStorage.getItem(savedKey) || "[]"));
-      } catch {
-        setSaved([]);
+    if (loading) return;
+    let active = true;
+    queueMicrotask(async () => {
+      const onDevice = readDeviceSaved();
+      if (!userId) {
+        if (active) { setSaved(onDevice); setInAccount(false); }
+        return;
       }
+      const { data, error } = await supabase.from("saved_services").select("service_id").eq("user_id", userId);
+      if (!active) return;
+      if (error) {
+        // No table yet (or offline): keep using this device's list.
+        setSaved(onDevice);
+        setInAccount(false);
+        return;
+      }
+      const fromAccount = (data ?? []).map((row) => String(row.service_id));
+      const toMove = onDevice.filter((id) => !fromAccount.includes(id));
+      if (toMove.length) {
+        const { error: moveError } = await supabase.from("saved_services")
+          .upsert(toMove.map((service_id) => ({ user_id: userId, service_id })), { ignoreDuplicates: true });
+        if (!active) return;
+        // Moved: the account holds them now. Not moved (e.g. a removed service): keep them on the device.
+        if (!moveError) writeDeviceSaved([]);
+        setSaved(moveError ? fromAccount : [...fromAccount, ...toMove]);
+      } else {
+        writeDeviceSaved([]);
+        setSaved(fromAccount);
+      }
+      setInAccount(true);
     });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [userId, loading]);
 
   function toggle(id: string) {
-    setSaved((current) => {
-      const next = current.includes(id) ? current.filter((value) => value !== id) : [...current, id];
-      try {
-        localStorage.setItem(savedKey, JSON.stringify(next));
-      } catch {
-        // Storage can be unavailable; the change still holds for this visit.
+    const wasSaved = saved.includes(id);
+    const next = wasSaved ? saved.filter((value) => value !== id) : [...saved, id];
+    setSaved(next);
+    if (!inAccount || !userId) {
+      writeDeviceSaved(next);
+      return;
+    }
+    queueMicrotask(async () => {
+      const { error } = wasSaved
+        ? await supabase.from("saved_services").delete().eq("user_id", userId).eq("service_id", id)
+        : await supabase.from("saved_services").insert({ user_id: userId, service_id: id });
+      if (!error) return;
+      if (isMissingTable(error)) {
+        // The table went away: fall back to this device and keep the change.
+        setInAccount(false);
+        writeDeviceSaved(next);
+        return;
       }
-      return next;
+      // Not saved: put the button back the way it was.
+      setSaved((current) => (wasSaved ? [...current, id] : current.filter((value) => value !== id)));
     });
   }
 
-  return { saved, isSaved: (id: string) => saved.includes(id), toggle };
+  return { saved, isSaved: (id: string) => saved.includes(id), toggle, inAccount };
 }

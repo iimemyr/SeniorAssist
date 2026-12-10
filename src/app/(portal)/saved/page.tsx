@@ -8,12 +8,14 @@ import { ServiceCard, ServiceGrid } from "@/components/portal/ServiceCard";
 
 export default function SavedPage() {
   const services = useServices();
-  const { saved, isSaved, toggle } = useSavedServices();
+  const { saved, isSaved, toggle, inAccount } = useSavedServices();
   const savedServices = services.data.filter((item) => saved.includes(item.id));
 
   return (
     <>
-      <PageHeader title="Saved services" description="Services you saved on this device, so you can find them again quickly." />
+      <PageHeader title="Saved services" description={inAccount
+        ? "Services you saved, kept with your account so you can find them again on any device."
+        : "Services you saved on this device, so you can find them again quickly. Log in to keep them with your account."} />
       {services.loading ? (
         <Loading label="Loading your saved services…" count={2} height="h-72" layout="grid" />
       ) : savedServices.length === 0 ? (
