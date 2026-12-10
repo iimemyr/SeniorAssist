@@ -172,4 +172,4 @@ Phases 1, 4 and 5 can be done in parallel once Phase 0 is in.
 
 ## Housekeeping
 
-`src/app/page-before-auth-backup.tsx` and `page-changes-backup.txt` are old copies kept in the repo; git history already keeps them. Delete them when you are comfortable, so they do not get restyled by mistake.
+The old copies `src/app/page-before-auth-backup.tsx` and `page-changes-backup.txt` were removed on 10 December 2026; git history still keeps them.

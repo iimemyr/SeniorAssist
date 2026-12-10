@@ -43,3 +43,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local files that stay off GitHub
+/.impeccable/live/
+*.docx
